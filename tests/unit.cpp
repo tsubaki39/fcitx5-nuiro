@@ -45,8 +45,7 @@ void testSpelling(const std::string &base, const std::string &extra) {
     auto ambiguous = dictionary.split("xian", 1);
     check(ambiguous.best.size() == 1, "prefer whole syllable");
     auto words = lookup(dictionary, ambiguous);
-    check(std::ranges::count(words, "西安", &Match::text) == 1 &&
-              std::ranges::count(words, "先", &Match::text) == 1,
+    check(std::ranges::count(words, "西安", &Match::text) == 1 && std::ranges::count(words, "先", &Match::text) == 1,
           "alternative segmentation");
     std::string repeated;
     while (repeated.size() + 4 <= maxInput)
@@ -157,8 +156,7 @@ void testDiscovery(const std::filesystem::path &dir) {
     std::ofstream(home / "not-a-model.gguf") << "invalid";
     std::ofstream(home / "custom.gguf") << "GGUF";
     auto copy = [&](const std::filesystem::path &path) {
-        std::filesystem::copy_file(home / "local.gguf", path,
-                                   std::filesystem::copy_options::overwrite_existing);
+        std::filesystem::copy_file(home / "local.gguf", path, std::filesystem::copy_options::overwrite_existing);
     };
     copy(system / "local.gguf");
     copy(system / "custom.gguf");

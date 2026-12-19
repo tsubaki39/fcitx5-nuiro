@@ -50,8 +50,8 @@ Lattice::Lattice(const Lexicon &dict, const Model &model, const Spelling &graph,
         // have different sample spaces. Smooth isolated terms by adding
         // one average entry, including names with no supplied frequency.
         bool whole = first.start == 0 && path.back().end == end();
-        float prior = whole ? std::log(entry.frequency + dict.frequencies().mean) - logCharacterMass
-                            : frequency - logMass;
+        float prior =
+            whole ? std::log(entry.frequency + dict.frequencies().mean) - logCharacterMass : frequency - logMass;
         Term term{labels_.size(), path.size(), prior - entry.penalty, entry.domain};
         auto text = entry.text;
         for (auto &edge : path) {

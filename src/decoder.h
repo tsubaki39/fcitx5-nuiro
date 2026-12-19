@@ -35,8 +35,7 @@ class Decoder {
     Result decode(std::string_view raw, std::string_view context, SearchOptions options = {});
 
   private:
-    Result pinyin(std::string_view raw, std::string_view context, SearchOptions options,
-                  const Spelling &graph);
+    Result pinyin(std::string_view raw, std::string_view context, SearchOptions options, const Spelling &graph);
     Result mixed(std::string_view raw, std::string_view context, SearchOptions options, Literal word);
     const Lexicon &lexicon_;
     Model &model_;

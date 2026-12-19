@@ -26,10 +26,9 @@ class Dictionary {
         auto invalid = [&] { throw std::runtime_error("Invalid Nuiro dictionary: " + path); };
         if (data_.size() < sizeof(Header)) invalid();
         auto *h = reinterpret_cast<const Header *>(data_.data());
-        if (h->signature != magic || !h->nodes || !h->words || !h->bytes || !h->syllables ||
-            h->syllables > 4096 ||
-            sizeof(Header) + sizeof(Syllable) * h->syllables + sizeof(Node) * h->nodes +
-                    sizeof(Word) * h->words + h->bytes + h->englishBytes !=
+        if (h->signature != magic || !h->nodes || !h->words || !h->bytes || !h->syllables || h->syllables > 4096 ||
+            sizeof(Header) + sizeof(Syllable) * h->syllables + sizeof(Node) * h->nodes + sizeof(Word) * h->words +
+                    h->bytes + h->englishBytes !=
                 data_.size())
             invalid();
 
@@ -82,8 +81,7 @@ class Dictionary {
                         if (size == 0 || size >= 512) continue;
                         emit(path, {{text, size}, word.frequency, penalty + cost, domain});
                     }
-                    if (child->childCount && !graph.arcs[arc.end].empty() &&
-                        expanded[path.size()]++ < maxPerDepth) {
+                    if (child->childCount && !graph.arcs[arc.end].empty() && expanded[path.size()]++ < maxPerDepth) {
                         self(self, *child, arc.end, penalty + cost);
                     }
                 }
@@ -148,8 +146,7 @@ struct Lexicon::Impl {
     std::unique_ptr<Dictionary> extra;
     std::unordered_map<std::string, Form> forms, prefixes;
 
-    Impl(const std::string &basePath, const std::string &extraPath, SpellingOptions options)
-        : base(basePath) {
+    Impl(const std::string &basePath, const std::string &extraPath, SpellingOptions options) : base(basePath) {
         if (options.english && options.layout == Layout::Full) english.emplace(base.english);
         if (!extraPath.empty()) extra = std::make_unique<Dictionary>(extraPath);
         std::map<std::string, uint16_t> inventory;
@@ -184,8 +181,7 @@ struct Lexicon::Impl {
                 } else if (inventory.contains(key)) {
                     for (auto &code : doubleCodes(key, options.layout)) {
                         add(forms, code, penalty);
-                        if (options.completion)
-                            add(prefixes, code.substr(0, 1), completionCost + penalty, true);
+                        if (options.completion) add(prefixes, code.substr(0, 1), completionCost + penalty, true);
                     }
                 }
             };
@@ -218,8 +214,7 @@ struct Lexicon::Impl {
             if (options.nl) initial('n', 'l');
             if (options.fh) initial('f', 'h');
             if (options.retroflex && std::string_view("zcs").find(s[0]) != s.npos) {
-                spelling(s[1] == 'h' ? s.substr(0, 1) + s.substr(2) : s.substr(0, 1) + "h" + s.substr(1),
-                         fuzzyCost);
+                spelling(s[1] == 'h' ? s.substr(0, 1) + s.substr(2) : s.substr(0, 1) + "h" + s.substr(1), fuzzyCost);
             }
             if (options.nasal) {
                 if (s.ends_with("ng")) spelling(s.substr(0, s.size() - 1), fuzzyCost);
@@ -288,9 +283,8 @@ Spelling Lexicon::split(std::string_view raw, float tolerance) const {
     bool complete = std::ranges::none_of(graph.best, &Segment::partial);
     for (size_t i = 0; i < raw.size(); ++i) {
         auto &out = graph.arcs[i];
-        std::erase_if(out, [&](const auto &arc) {
-            return (complete && arc.partial) || prefix[i] + arc.cost > tolerance;
-        });
+        std::erase_if(out,
+                      [&](const auto &arc) { return (complete && arc.partial) || prefix[i] + arc.cost > tolerance; });
         for (size_t j = 0; j < out.size(); ++j) {
             auto &arc = out[j];
             arc.slot = j;

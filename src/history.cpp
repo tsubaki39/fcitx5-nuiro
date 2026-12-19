@@ -13,8 +13,8 @@ constexpr size_t maxEntries = 2048;
 
 bool valid(std::string_view code, std::string_view text) {
     return !code.empty() && code.size() <= maxInput &&
-           code.find_first_not_of("abcdefghijklmnopqrstuvwxyz'") == code.npos && !text.empty() &&
-           text.size() <= 128 && charCount(text) <= 24 && text.find_first_of("\t\r\n\0", 0, 4) == text.npos &&
+           code.find_first_not_of("abcdefghijklmnopqrstuvwxyz'") == code.npos && !text.empty() && text.size() <= 128 &&
+           charCount(text) <= 24 && text.find_first_of("\t\r\n\0", 0, 4) == text.npos &&
            static_cast<unsigned char>(text.front()) >= 128 && fcitx::utf8::validate(text);
 }
 } // namespace
@@ -58,14 +58,12 @@ bool History::contains(std::string_view code, std::string_view text) const {
 }
 
 void History::forget(std::string_view code, std::string_view text) {
-    if (std::erase_if(entries_, [&](const Entry &e) { return e.code == code && e.text == text; }))
-        dirty_ = true;
+    if (std::erase_if(entries_, [&](const Entry &e) { return e.code == code && e.text == text; })) dirty_ = true;
 }
 
 void History::remember(std::string code, std::string text, bool pin) {
     if (!valid(code, text)) return;
-    if (!pin && std::ranges::any_of(entries_, [&](const Entry &e) { return e.code == code && e.pinned; }))
-        return;
+    if (!pin && std::ranges::any_of(entries_, [&](const Entry &e) { return e.code == code && e.pinned; })) return;
     std::erase_if(entries_, [&](const Entry &e) { return e.code == code; });
     if (entries_.size() >= maxEntries) {
         auto it = std::ranges::find(entries_, false, &Entry::pinned);

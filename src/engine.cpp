@@ -24,25 +24,20 @@ using namespace fcitx;
 namespace {
 constexpr auto configFile = "conf/nuiro.conf";
 
-bool sensitive(InputContext *ic) {
-    return ic->capabilityFlags().testAny(CapabilityFlag::PasswordOrSensitive);
-}
+bool sensitive(InputContext *ic) { return ic->capabilityFlags().testAny(CapabilityFlag::PasswordOrSensitive); }
 
 History loadHistory(const char *name) {
     return History(StandardPaths::global().userDirectory(StandardPathsType::PkgData) / "nuiro" / name);
 }
 
 std::string locate(const char *file) {
-    return StandardPaths::global()
-        .locate(StandardPathsType::PkgData, std::string("nuiro/dicts/") + file)
-        .string();
+    return StandardPaths::global().locate(StandardPathsType::PkgData, std::string("nuiro/dicts/") + file).string();
 }
 
 class Word final : public CandidateWord {
   public:
     Word(Engine &owner, std::string text, uint64_t revision, size_t index, bool learned)
-        : CandidateWord(Text(std::move(text))), owner(owner), revision(revision), index(index),
-          learned(learned) {}
+        : CandidateWord(Text(std::move(text))), owner(owner), revision(revision), index(index), learned(learned) {}
     void select(InputContext *ic) const override { owner.choose(ic, revision, index); }
     Engine &owner;
     uint64_t revision;
@@ -53,9 +48,7 @@ class Word final : public CandidateWord {
 class WordActions final : public ActionableCandidateList {
   public:
     explicit WordActions(InputContext *ic) : ref_(ic->watch()) {}
-    bool hasAction(const CandidateWord &word) const override {
-        return dynamic_cast<const Word *>(&word) != nullptr;
-    }
+    bool hasAction(const CandidateWord &word) const override { return dynamic_cast<const Word *>(&word) != nullptr; }
     std::vector<CandidateAction> candidateActions(const CandidateWord &item) const override {
         auto *word = dynamic_cast<const Word *>(&item);
         if (!word) return {};
@@ -321,8 +314,7 @@ void Engine::choose(InputContext *ic, uint64_t revision, size_t index, int chara
 void Engine::customize(InputContext *ic, uint64_t revision, size_t index, bool pin) {
     auto *s = ic->propertyFor(&factory_);
     auto &c = s->composition;
-    if (sensitive(ic) || !*config_.learning || revision != s->revision || index >= c.result.candidates.size())
-        return;
+    if (sensitive(ic) || !*config_.learning || revision != s->revision || index >= c.result.candidates.size()) return;
     auto &choice = c.result.candidates[index];
     auto code = c.raw.substr(0, choice.consumed);
     if (pin)
@@ -351,11 +343,8 @@ void Engine::decorate(InputContext *ic, State &state) {
     if (!c.result.mixed && !sensitive(ic) && *config_.spell && layout_ == Layout::Full && input.size() >= 3 &&
         input.size() <= 24 && input.find('\'') == input.npos) {
         if (auto *spell = instance_->addonManager().addon("spell", true)) {
-            auto hints =
-                spell->call<ISpell::hintWithProvider>("en", SpellProvider::Custom, std::string(input), 2);
-            size_t pos =
-                latin ? 1
-                      : (c.result.incomplete && input.size() >= 4 ? 0 : std::min<size_t>(items.size(), 5));
+            auto hints = spell->call<ISpell::hintWithProvider>("en", SpellProvider::Custom, std::string(input), 2);
+            size_t pos = latin ? 1 : (c.result.incomplete && input.size() >= 4 ? 0 : std::min<size_t>(items.size(), 5));
             for (auto &hint : hints) {
                 if ((latin && hint == input) || (!latin && hint != input)) continue;
                 items.insert(items.begin() + pos++, {hint, input.size()});
@@ -393,11 +382,10 @@ void Engine::refresh(InputContext *ic) {
     const bool privateInput = sensitive(ic);
     auto context = (*config_.useContext && !privateInput ? s->context : std::string{}) + c.prefix();
     s->stop = {};
-    SearchOptions options{*config_.beam, *config_.sentences, *config_.moegirl, s->stop.get_token(),
-                          *config_.pageSize};
+    SearchOptions options{*config_.beam, *config_.sentences, *config_.moegirl, s->stop.get_token(), *config_.pageSize};
     s->pending = worker_.submit(
-        [lexicon = lexicon_, model = model_, raw = std::string(c.query()), context = std::move(context),
-         options, privateInput] {
+        [lexicon = lexicon_, model = model_, raw = std::string(c.query()), context = std::move(context), options,
+         privateInput] {
             if (options.stop.stop_requested()) return Result{};
             try {
                 auto result = Decoder(*lexicon, *model).decode(raw, context, options);

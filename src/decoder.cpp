@@ -135,8 +135,7 @@ class BeamSearch {
             const auto &g = arc.glyphs[i];
             float lm = model_.logProbability(beam.state, g.token);
             float word = g.logCount - (isolated ? lattice_.logCharacterMass : lattice_.logMass);
-            float score =
-                prev.score + combine(lm, word, isolated && arc.partial ? 0 : priorWeight) - g.penalty;
+            float score = prev.score + combine(lm, word, isolated && arc.partial ? 0 : priorWeight) - g.penalty;
             float relative = std::isfinite(g.logCount) ? g.logCount - lattice_.logCharacterMean : 0;
             Frame frame{arc.end,
                         arc.partial,
@@ -175,8 +174,7 @@ class BeamSearch {
             e.rank = (last ? e.frame.score : e.rank) - spelling;
         }
         auto tail = pool.begin() + begin;
-        pool.erase(std::remove_if(tail, pool.end(), [](auto &e) { return !std::isfinite(e.rank); }),
-                   pool.end());
+        pool.erase(std::remove_if(tail, pool.end(), [](auto &e) { return !std::isfinite(e.rank); }), pool.end());
     }
 
     Beam advance(const Extension &e) {
@@ -186,8 +184,7 @@ class BeamSearch {
         next.trace.push_back(e.frame);
         for (auto [term, start] : beam.open) {
             auto step = beam.trace.size() - start - 1;
-            if (step + 1 < term->length && lattice_.label(*term, step) == e.label)
-                next.open.push_back({term, start});
+            if (step + 1 < term->length && lattice_.label(*term, step) == e.label) next.open.push_back({term, start});
         }
         for (auto &term : e.glyph->terms)
             next.open.push_back({&term, beam.trace.size() - 1});
@@ -279,8 +276,7 @@ Result Decoder::mixed(std::string_view raw, std::string_view context, SearchOpti
     return result;
 }
 
-Result Decoder::pinyin(std::string_view raw, std::string_view context, SearchOptions options,
-                       const Spelling &graph) {
+Result Decoder::pinyin(std::string_view raw, std::string_view context, SearchOptions options, const Spelling &graph) {
     Result result;
     if (graph.empty()) return result;
     Lattice lattice(lexicon_, model_, graph, options);
