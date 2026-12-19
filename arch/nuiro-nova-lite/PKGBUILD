@@ -1,0 +1,18 @@
+pkgname=nuiro-nova-lite
+pkgver=1.1.0
+pkgrel=1
+pkgdesc='Nova-1 Lite language model for Nuiro'
+arch=('any')
+url='https://github.com/nova-ime/nova-model'
+license=('GPL-3.0-only')
+provides=('nuiro-model')
+source=("nova-1-lite-$pkgver.novaplugin::$url/releases/download/nova-1/nova-1-lite.novaplugin"
+        "nova-lite.conf")
+sha256sums=('a40a601db4da9eb63765c602923c8cc4dd00fbb4171413890bc9de6859d95206'
+            '5b619bb8ec2b75f746eaaa9d09d164ff1bd0976e0467bada622673464f92680a')
+
+package() {
+    local dest="$pkgdir/usr/share/fcitx5/nuiro/models"
+    install -Dm644 model.gguf "$dest/nova-lite.gguf"
+    install -Dm644 nova-lite.conf "$dest/nova-lite.conf"
+}

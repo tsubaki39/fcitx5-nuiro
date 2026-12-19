@@ -1,0 +1,19 @@
+pkgname=nuiro-nova
+pkgver=1
+pkgrel=1
+pkgdesc='Nova-1 language model for Nuiro'
+arch=('any')
+url='https://github.com/nova-ime/nova-model'
+license=('GPL-3.0-only')
+provides=('nuiro-model')
+source=("nova-1-v$pkgver.gguf::$url/releases/download/v$pkgver/gpt2.gguf"
+        "nova.conf")
+noextract=("nova-1-v$pkgver.gguf")
+sha256sums=('b72e0c8728e05454677373c700aba7860c8595c589d73b39683e3de2671708e3'
+            '8181e674315a671fccc7d7cf823746bd44e4f353c1b8b036319ed9ae10c4df8f')
+
+package() {
+    local dest="$pkgdir/usr/share/fcitx5/nuiro/models"
+    install -Dm644 "nova-1-v$pkgver.gguf" "$dest/nova.gguf"
+    install -Dm644 nova.conf "$dest/nova.conf"
+}

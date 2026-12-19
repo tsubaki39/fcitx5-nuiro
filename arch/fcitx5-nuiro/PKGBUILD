@@ -1,0 +1,28 @@
+pkgname=fcitx5-nuiro
+pkgver=1.0.0
+pkgrel=1
+pkgdesc='Neural Pinyin input method for Fcitx 5'
+arch=('x86_64')
+url='https://github.com/tsubaki39/fcitx5-nuiro'
+license=('GPL-3.0-only')
+depends=('fcitx5>=5.1.13' 'ggml' 'glibc' 'libgcc' 'libstdc++')
+makedepends=('cmake' 'gettext' 'git' 'ninja')
+optdepends=('nuiro-moegirl: Moegirl Pinyin dictionary')
+source=("git+$url.git#tag=v$pkgver")
+sha256sums=('SKIP')
+
+build() {
+    cmake -B build -S "$pkgname" -G Ninja \
+        -DCMAKE_INSTALL_PREFIX=/usr \
+        -DCMAKE_BUILD_TYPE=None
+    cmake --build build
+}
+
+check() {
+    ctest --test-dir build --output-on-failure
+}
+
+package() {
+    depends+=('nuiro-ice' 'nuiro-model')
+    DESTDIR="$pkgdir" cmake --install build
+}
