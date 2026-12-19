@@ -413,8 +413,8 @@ void Engine::refresh(InputContext *ic) {
                 finish(target);
             }
         });
-    // Fast cache hits update the panel once. For slower searches immediately
-    // display the edited spelling, without leaving stale candidates clickable.
+    // Keep the last list visible during a slow search. cancel() already
+    // invalidated its revision, so it cannot select or modify a word.
     if (s->pending.wait_for(std::chrono::milliseconds(4)) == std::future_status::ready) {
         finish(ic);
     } else {
@@ -424,7 +424,6 @@ void Engine::refresh(InputContext *ic) {
             for (auto &seg : graph.best)
                 c.boundaries.push_back(seg.end);
         }
-        ic->inputPanel().reset();
         updatePreedit(ic);
     }
 }
@@ -443,13 +442,26 @@ void Engine::finish(InputContext *ic) {
 
 void Engine::updatePreedit(InputContext *ic) {
     auto &panel = ic->inputPanel();
-    auto &c = ic->propertyFor(&factory_)->composition;
+    auto *s = ic->propertyFor(&factory_);
+    auto &c = s->composition;
+    const bool pending = s->pending.valid();
     auto [value, pos] = c.preedit();
     auto mode = ic->capabilityFlags().test(CapabilityFlag::Preedit) ? *config_.preedit : NuiroPreedit::Panel;
-    Text display(value);
-    display.setCursor(pos);
-    if (mode != NuiroPreedit::Pinyin) panel.setPreedit(display);
-    if (mode != NuiroPreedit::Panel) {
+    const bool updatePanel = !pending || mode != NuiroPreedit::Pinyin || !panel.preedit().empty();
+    if (mode == NuiroPreedit::Pinyin) {
+        panel.setPreedit({});
+    } else {
+        Text display(value);
+        display.setCursor(pos);
+        panel.setPreedit(display);
+    }
+
+    // The panel shows the edited spelling. Keep the inline preview in
+    // sync with the visible candidates until the search finishes.
+    const bool keepPreview = pending && mode == NuiroPreedit::Preview && panel.candidateList();
+    if (mode == NuiroPreedit::Panel) {
+        panel.setClientPreedit({});
+    } else if (!keepPreview) {
         if (mode == NuiroPreedit::Preview) {
             value = c.preview();
             pos = c.prefix().size();
@@ -458,8 +470,8 @@ void Engine::updatePreedit(InputContext *ic) {
         embedded.setCursor(*config_.fixCursor ? 0 : pos);
         panel.setClientPreedit(embedded);
     }
-    ic->updatePreedit();
-    ic->updateUserInterface(UserInterfaceComponent::InputPanel);
+    if (!keepPreview) ic->updatePreedit();
+    if (updatePanel) ic->updateUserInterface(UserInterfaceComponent::InputPanel);
 }
 
 void Engine::render(InputContext *ic) {
