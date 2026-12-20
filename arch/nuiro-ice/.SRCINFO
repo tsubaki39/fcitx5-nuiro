@@ -1,0 +1,14 @@
+pkgbase = nuiro-ice
+	pkgdesc = Rime Ice Pinyin dictionary for Nuiro
+	pkgver = 20261214
+	pkgrel = 1
+	url = https://github.com/iDvel/rime-ice
+	arch = any
+	license = GPL-3.0-only
+	makedepends = git
+	source = rime-ice-20261214.tar.gz::https://github.com/iDvel/rime-ice/archive/a324536f15d62f0f46315c4ee93f58d01d294342.tar.gz
+	source = git+https://github.com/tsubaki39/fcitx5-nuiro.git#tag=v1.0.0
+	sha256sums = ddcac42009c808af9dd9e193bf3857729c4bce07824a102527df218265280b15
+	sha256sums = SKIP
+
+pkgname = nuiro-ice

@@ -1,0 +1,15 @@
+pkgbase = nuiro-nova
+	pkgdesc = Nova-1 language model for Nuiro
+	pkgver = 1
+	pkgrel = 1
+	url = https://github.com/nova-ime/nova-model
+	arch = any
+	license = GPL-3.0-only
+	provides = nuiro-model
+	noextract = nova-1-v1.gguf
+	source = nova-1-v1.gguf::https://github.com/nova-ime/nova-model/releases/download/v1/gpt2.gguf
+	source = nova.conf
+	sha256sums = b72e0c8728e05454677373c700aba7860c8595c589d73b39683e3de2671708e3
+	sha256sums = 8181e674315a671fccc7d7cf823746bd44e4f353c1b8b036319ed9ae10c4df8f
+
+pkgname = nuiro-nova
