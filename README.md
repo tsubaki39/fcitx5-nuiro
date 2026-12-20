@@ -21,16 +21,16 @@
 ## Features
 
 - **Offline neural conversion**: Combines quantized GPT-2 language models running on CPU via `ggml` with compiled Pinyin dictionaries for accurate whole-sentence input.
-- **Pluggable models**: Automatically discovers compatible GGUF models (Nova-1, Nova-1 Lite, Suzu, or custom models) and switches between them directly in Fcitx 5 settings.
-- **Full & double Pinyin**: Supports Full Pinyin, Ziranma, and Xiaohe double Pinyin, with initial abbreviations, fuzzy Pinyin, common typo correction, and inline Chinese-English input.
-- **Context-aware & adaptive**: Uses preceding text to disambiguate homophones and word boundaries, and locally learns from your corrections.
+- **Pluggable models**: Automatically discovers compatible GGUF models (Nova-1, Nova-1 Lite, Suzu, or custom models) and lets you switch between them directly in Fcitx 5 settings.
+- **Full & double Pinyin**: Supports full Pinyin, Ziranma, and Xiaohe double Pinyin, with initial abbreviations, fuzzy Pinyin, common typo correction, and inline Chinese-English input.
+- **Context-aware & adaptive**: Uses preceding text to disambiguate homophones and word boundaries, and learns locally from your corrections.
 - **Native Fcitx 5 addon**: Built directly for Fcitx 5 in C++20, integrating Emoji, Spell, QuickPhrase, and first/last-character selection (`[` / `]`).
 
 ## Installation
 
 ### Arch Linux
 
-> Since AUR registration is currently paused, Arch packages are hosted directly under [arch/](arch/).
+> Since AUR registration is currently paused, Arch PKGBUILDs are hosted directly under [arch/](arch/).
 
 With [paru](https://github.com/Morganamilo/paru), add this repository to `/etc/paru.conf` or `~/.config/paru/paru.conf`:
 
@@ -93,7 +93,7 @@ Name=My Model
 ContextLength=30
 ```
 
-## Why "nuiro" (ぬいろ)?
+## Why "Nuiro" (ぬいろ)?
 
 - **Neuro**: Short for neural network.
 - **縫い色 (*nuu* + *iro*)**: Weaving fragmented Pinyin and context into natural sentences.

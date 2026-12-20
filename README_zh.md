@@ -20,11 +20,11 @@
 
 ## 特性
 
-- **离线神经网络整句输入**：基于 `ggml` 在本地 CPU 上运行量化 GPT-2 语言模型，结合编译词库实现高准确率整句转换。
-- **可插拔多模型**：自动发现兼容的 GGUF 模型（Nova-1、Nova-1 Lite、Suzu 或自定义模型），在 Fcitx 5 设置中即可直接切换。
-- **全拼与双拼**：支持全拼、自然码、小鹤双拼，以及声母简拼、模糊音、常见拼写纠错与行内中英混输。
-- **上下文消歧与本地学习**：结合光标前文辅助同音词与切分消歧，并在本地记录你的选词与纠错习惯。
-- **原生 Fcitx 5 引擎**：纯 C++20 直接对接 Fcitx 5，原生集成 Emoji、英语候选、快速输入以及以词定字（`[` / `]`）。
+- **离线神经网络整句输入**：基于 `ggml` 在本地 CPU 上运行量化 GPT-2 语言模型，结合词库实现高准确率整句转换。
+- **多模型切换**：自动识别兼容的 GGUF 模型（Nova-1、Nova-1 Lite、Suzu 或自定义模型），在 Fcitx 5 设置中即可直接切换。
+- **全拼与双拼**：支持全拼、自然码、小鹤双拼，以及声母简拼、模糊音、常见拼音纠错和中英混输。
+- **上下文消歧与本地学习**：结合光标前文辅助同音词和切分消歧，并在本地记录选词和纠错习惯。
+- **原生 Fcitx 5 引擎**：纯 C++20 直接接入 Fcitx 5，集成 Emoji、英文候选、快速输入以及以词定字（`[` / `]`）。
 
 ## 安装
 
@@ -40,7 +40,7 @@ Url = https://github.com/tsubaki39/fcitx5-nuiro
 Path = arch
 ```
 
-安装 `fcitx5-nuiro`，并在提示 `nuiro-model` 时选择模型：
+安装 `fcitx5-nuiro`，在提示选择 `nuiro-model` 时任选一个模型：
 
 ```bash
 paru -Syu fcitx5-nuiro
@@ -80,7 +80,7 @@ sudo cmake --install build
 
 ## 模型与词典
 
-Nuiro 从 `~/.local/share/fcitx5/nuiro/` 与 `/usr/share/fcitx5/nuiro/` 读取数据：
+Nuiro 从 `~/.local/share/fcitx5/nuiro/` 和 `/usr/share/fcitx5/nuiro/` 读取数据：
 
 - `dicts/ice.nuiro`：基础词典
 - `dicts/moegirl.nuiro`：可选的萌娘百科词典
@@ -93,10 +93,10 @@ Name=My Model
 ContextLength=30
 ```
 
-## 为什么叫 "Nuiro"（ぬいろ）？
+## 为什么叫 Nuiro（ぬいろ）？
 
 - **Neuro**：顾名思义，神经网络。
-- **縫い色（縫う + 色）**：将碎片化的拼音与上下文编织成自然流畅的句子。
+- **縫い色（縫う + 色）**：将零散的拼音和上下文编织成自然流畅的句子。
 - ~~**[Neuro-sama](https://www.youtube.com/@Neurosama)**：如果它偶尔抽风联想出了什么逆天候选词，请不要惊慌，那只是输入法在自主思考喵~~
 
 ## 许可证
