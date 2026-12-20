@@ -1,5 +1,5 @@
 pkgname=fcitx5-nuiro
-pkgver=1.0.1
+pkgver=1.0.2
 pkgrel=1
 pkgdesc='Neural Pinyin input method for Fcitx 5'
 arch=('x86_64')
