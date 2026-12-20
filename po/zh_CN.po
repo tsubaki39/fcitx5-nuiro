@@ -15,19 +15,19 @@ msgid "Commit preview"
 msgstr "上屏预览"
 
 msgid "Candidate window only"
-msgstr "仅在候选窗中显示"
+msgstr "仅候选窗显示"
 
 msgid "Commit current preedit"
-msgstr "提交当前预编辑文本"
+msgstr "提交当前输入"
 
 msgid "Commit default selection"
-msgstr "提交首选项"
+msgstr "提交首选词"
 
 msgid "Clear"
 msgstr "清空"
 
 msgid "Correct common typos"
-msgstr "纠正常见拼写错误"
+msgstr "常见拼写纠错"
 
 msgid "Language model"
 msgstr "语言模型"
@@ -36,16 +36,16 @@ msgid "Inference threads"
 msgstr "推理线程数"
 
 msgid "Beam width"
-msgstr "束搜索宽度"
+msgstr "搜索宽度"
 
 msgid "Use preceding text for conversion"
-msgstr "根据上文转换拼音"
+msgstr "结合上下文转换"
 
 msgid "Use Moegirl dictionary when installed"
-msgstr "使用已安装的萌娘百科词典"
+msgstr "启用萌娘百科词库"
 
 msgid "Learn corrections"
-msgstr "记住改选的词"
+msgstr "学习选词习惯"
 
 msgid "Candidates per page"
 msgstr "每页候选数"
@@ -54,10 +54,10 @@ msgid "Sentence candidates"
 msgstr "整句候选数"
 
 msgid "Embedded preedit"
-msgstr "应用内预编辑"
+msgstr "预编辑显示方式"
 
 msgid "Keep the embedded cursor at the beginning"
-msgstr "将应用内预编辑光标固定在开头"
+msgstr "预编辑光标固定在开头"
 
 msgid "When switching input methods"
 msgstr "切换输入法时"
@@ -66,7 +66,7 @@ msgid "Allow initials"
 msgstr "启用简拼"
 
 msgid "Complete unfinished syllables"
-msgstr "补全未输入完整的音节"
+msgstr "补全未完成音节"
 
 msgid "Fuzzy pinyin"
 msgstr "模糊拼音"
@@ -78,19 +78,19 @@ msgid "Fullwidth characters"
 msgstr "全角字符"
 
 msgid "Show emoji"
-msgstr "显示表情符号"
+msgstr "显示 Emoji"
 
 msgid "Show English candidates"
 msgstr "显示英文候选"
 
 msgid "Use v for Quick Phrase"
-msgstr "用 v 触发快速输入"
+msgstr "使用 v 键触发快速输入"
 
 msgid "Select candidates with the numeric keypad"
-msgstr "使用小键盘数字选词"
+msgstr "小键盘数字选词"
 
 msgid "Undo selection with Backspace"
-msgstr "用退格键撤销选词"
+msgstr "退格键撤销选词"
 
 msgid "Previous page"
 msgstr "上一页"
@@ -108,13 +108,13 @@ msgid "Select current candidate"
 msgstr "选择当前候选"
 
 msgid "Select second candidate"
-msgstr "选择第二个候选"
+msgstr "选择第二候选"
 
 msgid "Select third candidate"
-msgstr "选择第三个候选"
+msgstr "选择第三候选"
 
 msgid "Forget word"
-msgstr "忘记该词"
+msgstr "遗忘词条"
 
 msgid "Pin candidate"
 msgstr "置顶候选"
@@ -126,10 +126,10 @@ msgid "Toggle character width"
 msgstr "切换全半角"
 
 msgid "Nuiro requires the Ice dictionary and a language model"
-msgstr "Nuiro 需要安装雾凇词典和语言模型"
+msgstr "Nuiro 需要安装雾凇词库和语言模型"
 
 msgid "Select a learned word to forget"
-msgstr "请选择要忘记的已学习词语"
+msgstr "请选择要遗忘的词条"
 
 msgid "Pinyin layout"
 msgstr "拼音方案"

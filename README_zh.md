@@ -76,14 +76,14 @@ cmake --build build
 sudo cmake --install build
 ```
 
-词典编译方式见 [arch/](arch/) 下的 PKGBUILD。
+词库编译方式见 [arch/](arch/) 下的 PKGBUILD。
 
-## 模型与词典
+## 模型与词库
 
 Nuiro 从 `~/.local/share/fcitx5/nuiro/` 和 `/usr/share/fcitx5/nuiro/` 读取数据：
 
-- `dicts/ice.nuiro`：基础词典
-- `dicts/moegirl.nuiro`：可选的萌娘百科词典
+- `dicts/ice.nuiro`：基础词库
+- `dicts/moegirl.nuiro`：可选的萌娘百科词库
 - `models/*.gguf`：兼容的 GPT-2 GGUF 模型
 
 将新的 `.gguf` 模型放入 `~/.local/share/fcitx5/nuiro/models/` 并重载 Fcitx 5 即可生效。如需自定义显示名称和上下文长度，可附带同名 `.conf` 文件：
