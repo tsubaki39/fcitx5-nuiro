@@ -64,7 +64,7 @@ Dependencies:
 
 - `fcitx5 >= 5.1.13`
 - `ggml`
-- `cmake >= 3.22`, `ninja`
+- `cmake >= 3.22`, `ninja`, `gettext`
 
 Build and install:
 
