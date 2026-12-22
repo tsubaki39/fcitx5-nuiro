@@ -9,6 +9,6 @@ pkgbase = nuiro-ice
 	source = rime-ice-20261214.tar.gz::https://github.com/iDvel/rime-ice/archive/a324536f15d62f0f46315c4ee93f58d01d294342.tar.gz
 	source = git+https://github.com/tsubaki39/fcitx5-nuiro.git#tag=v1.0.0
 	sha256sums = ddcac42009c808af9dd9e193bf3857729c4bce07824a102527df218265280b15
-	sha256sums = SKIP
+	sha256sums = c790c8818a2bfd08bc8162cf551bade679008f911f3eaf1a2bd8fc490a61ef81
 
 pkgname = nuiro-ice

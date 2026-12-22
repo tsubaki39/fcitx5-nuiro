@@ -64,7 +64,7 @@ paru -S nuiro-moegirl  # 可选
 
 - `fcitx5 >= 5.1.13`
 - `ggml`
-- `cmake >= 3.22`、`ninja`、`gettext`
+- `cmake >= 3.22`、`ninja`
 
 编译与安装：
 

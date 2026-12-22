@@ -11,7 +11,7 @@ _nuiro_ver=1.0.0
 source=("rime-ice-$pkgver.tar.gz::$url/archive/$_commit.tar.gz"
         "git+https://github.com/tsubaki39/fcitx5-nuiro.git#tag=v$_nuiro_ver")
 sha256sums=('ddcac42009c808af9dd9e193bf3857729c4bce07824a102527df218265280b15'
-            'SKIP')
+            'c790c8818a2bfd08bc8162cf551bade679008f911f3eaf1a2bd8fc490a61ef81')
 
 build() {
     g++ -std=c++20 $CPPFLAGS $CXXFLAGS -Ifcitx5-nuiro/src fcitx5-nuiro/tools/dict.cpp $LDFLAGS -o nuiro-dict

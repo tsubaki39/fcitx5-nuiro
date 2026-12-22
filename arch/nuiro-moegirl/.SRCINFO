@@ -1,19 +1,16 @@
 pkgbase = nuiro-moegirl
 	pkgdesc = Moegirl Pinyin dictionary for Nuiro
 	pkgver = 20261211
-	pkgrel = 1
+	pkgrel = 2
 	url = https://github.com/outloudvi/mw2fcitx
 	arch = any
-	license = MIT
 	license = CC-BY-NC-SA-3.0
 	makedepends = git
 	source = moegirl-20261211.dict.yaml::https://github.com/outloudvi/mw2fcitx/releases/download/20261211/moegirl.dict.yaml
-	source = moegirl-MIT::https://raw.githubusercontent.com/outloudvi/mw2fcitx/1f1fc5b75a03c75922d105e4a9c97587819df8f4/LICENSE
-	source = moegirl-20261211-LICENSE.content::https://raw.githubusercontent.com/outloudvi/mw2fcitx/20261211/LICENSE.content
 	source = git+https://github.com/tsubaki39/fcitx5-nuiro.git#tag=v1.0.0
+	source = NOTICE
 	sha256sums = da2eb46b1cdfe3a28b9861ce5aaaee3d15528eacb8c90b7398667d9794d5aee4
-	sha256sums = ff7ad7d16ea7aa052a60b96a5417d606fab189511c5cc8e048c926576ebea974
-	sha256sums = 95f13d3047233ade320b4fce712d1b17de395649d6958c4254f1c21148cc7de8
-	sha256sums = SKIP
+	sha256sums = c790c8818a2bfd08bc8162cf551bade679008f911f3eaf1a2bd8fc490a61ef81
+	sha256sums = e363a59b4d73556999482886525b2ff69c74f8f0b8505852b0b243536bd4b812
 
 pkgname = nuiro-moegirl
