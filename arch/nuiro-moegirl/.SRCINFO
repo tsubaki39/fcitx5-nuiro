@@ -7,10 +7,10 @@ pkgbase = nuiro-moegirl
 	license = CC-BY-NC-SA-3.0
 	makedepends = git
 	source = moegirl-20261211.dict.yaml::https://github.com/outloudvi/mw2fcitx/releases/download/20261211/moegirl.dict.yaml
-	source = git+https://github.com/tsubaki39/fcitx5-nuiro.git#tag=v1.0.0
+	source = git+https://github.com/tsubaki39/fcitx5-nuiro.git#tag=v2.0.0
 	source = NOTICE
 	sha256sums = da2eb46b1cdfe3a28b9861ce5aaaee3d15528eacb8c90b7398667d9794d5aee4
-	sha256sums = c790c8818a2bfd08bc8162cf551bade679008f911f3eaf1a2bd8fc490a61ef81
+	sha256sums = 2596b8cafcc10d7149ad5b3fdf23591387a339ace46bacd6c5f049d1d4c88c43
 	sha256sums = e363a59b4d73556999482886525b2ff69c74f8f0b8505852b0b243536bd4b812
 
 pkgname = nuiro-moegirl
