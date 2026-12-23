@@ -9,9 +9,10 @@
 </p>
 
 <p align="center">
-  <a href="LICENSE"><img src="https://img.shields.io/badge/license-GPL--3.0--only-5b7cfa?labelColor=344276" alt="License"></a>
-  <img src="https://img.shields.io/badge/C%2B%2B-20-5b7cfa?labelColor=344276" alt="C++20">
+  <a href="https://huggingface.co/tsubaki39/Evil-1"><img src="https://img.shields.io/badge/Hugging%20Face-Evil--1-5b7cfa?labelColor=344276&logo=huggingface" alt="Hugging Face"></a>
   <img src="https://img.shields.io/badge/Fcitx-5.1.13%2B-5b7cfa?labelColor=344276" alt="Fcitx 5">
+  <img src="https://img.shields.io/badge/C%2B%2B-20-5b7cfa?labelColor=344276" alt="C++20">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-GPL--3.0--only-5b7cfa?labelColor=344276" alt="License"></a>
 </p>
 
 <p align="center">
@@ -20,11 +21,10 @@
 
 ## Features
 
-- **Offline neural conversion**: Combines quantized GPT-2 language models running on CPU via `ggml` with compiled Pinyin dictionaries for accurate whole-sentence input.
-- **Pluggable models**: Automatically discovers compatible GGUF models (Nova-1, Nova-1 Lite, Suzu, or custom models) and lets you switch between them directly in Fcitx 5 settings.
-- **Full & double Pinyin**: Supports full Pinyin, Ziranma, and Xiaohe double Pinyin, with initial abbreviations, fuzzy Pinyin, common typo correction, and inline Chinese-English input.
-- **Context-aware & adaptive**: Uses preceding text to disambiguate homophones and word boundaries, and learns locally from your corrections.
-- **Native Fcitx 5 addon**: Built directly for Fcitx 5 in C++20, integrating Emoji, Spell, QuickPhrase, and first/last-character selection (`[` / `]`).
+- **Offline neural conversion**: Runs the quantized [Evil-1](https://huggingface.co/tsubaki39/Evil-1) Llama model on CPU via `ggml`, paired with Pinyin dictionaries for accurate whole-sentence input.
+- **Full & double Pinyin**: Supports full Pinyin, Ziranma, and Xiaohe double Pinyin, with initial-only input, fuzzy Pinyin, common typo correction, and mixed Chinese-English input.
+- **Context-aware & adaptive**: Uses preceding text to disambiguate homophones and word boundaries, and learns locally from your selections and corrections.
+- **Native Fcitx 5 addon**: Built directly for Fcitx 5 in C++20, integrating Emoji, Spell, QuickPhrase, and first/last-character selection.
 
 ## Installation
 
@@ -52,9 +52,8 @@ paru -S nuiro-moegirl  # optional
 | `fcitx5-nuiro` | Fcitx 5 input method engine |
 | `nuiro-ice` | Base Pinyin dictionary ([rime-ice](https://github.com/iDvel/rime-ice)) |
 | `nuiro-moegirl` | Optional Moegirl dictionary ([mw2fcitx](https://github.com/outloudvi/mw2fcitx)) |
-| `nuiro-nova` | [Nova-1](https://github.com/nova-ime/nova-model) model (12 layers) |
-| `nuiro-nova-lite` | [Nova-1 Lite](https://github.com/nova-ime/nova-model) model (6 layers) |
-| `nuiro-suzu` | [Suzu-UER12-PG100](https://huggingface.co/IzumiThe3rd/Suzu-UER12-PG100) model (12 layers) |
+| `nuiro-evil` | [Evil-1](https://huggingface.co/tsubaki39/Evil-1) model (76M) |
+| `nuiro-evil-mini` | [Evil-1 Mini](https://huggingface.co/tsubaki39/Evil-1) model (38M) |
 
 Restart Fcitx 5 and add **Nuiro** in `fcitx5-configtool`.
 
@@ -76,22 +75,7 @@ cmake --build build
 sudo cmake --install build
 ```
 
-For dictionary compilation, see the PKGBUILDs under [arch/](arch/).
-
-## Models & Dictionaries
-
-Nuiro reads runtime data from `~/.local/share/fcitx5/nuiro/` and `/usr/share/fcitx5/nuiro/`:
-
-- `dicts/ice.nuiro`: base dictionary
-- `dicts/moegirl.nuiro`: optional Moegirl dictionary
-- `models/*.gguf`: compatible GPT-2 GGUF models
-
-Drop a new `.gguf` model into `~/.local/share/fcitx5/nuiro/models/` and reload Fcitx 5 to use it. A matching `.conf` file can set its display name and context length:
-
-```ini
-Name=My Model
-ContextLength=30
-```
+For dictionary compilation and model installation, see the PKGBUILDs under [arch/](arch/).
 
 ## Why <ruby>Nuiro<rp>(</rp><rt>ぬいろ</rt><rp>)</rp></ruby>?
 
