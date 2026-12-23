@@ -93,10 +93,10 @@ Name=My Model
 ContextLength=30
 ```
 
-## Why "Nuiro" (ぬいろ)?
+## Why <ruby>Nuiro<rp>(</rp><rt>ぬいろ</rt><rp>)</rp></ruby>?
 
 - **Neuro**: Short for neural network.
-- **縫い色 (*nuu* + *iro*)**: Weaving fragmented Pinyin and context into natural sentences.
+- **<ruby>縫<rp>(</rp><rt>ぬ</rt><rp>)</rp></ruby>う + <ruby>色<rp>(</rp><rt>いろ</rt><rp>)</rp></ruby>**: Weaving fragmented Pinyin and context into natural sentences.
 - ~~**[Neuro-sama](https://www.youtube.com/@Neurosama)**: If it occasionally comes up with an unhinged candidate, don't panic — the input method is just thinking for itself.~~
 
 ## License

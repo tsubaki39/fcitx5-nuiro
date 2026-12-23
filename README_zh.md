@@ -93,10 +93,10 @@ Name=My Model
 ContextLength=30
 ```
 
-## 为什么叫 Nuiro（ぬいろ）？
+## 为什么叫 <ruby>Nuiro<rp>(</rp><rt>ぬいろ</rt><rp>)</rp></ruby>？
 
 - **Neuro**：顾名思义，神经网络。
-- **縫い色（縫う + 色）**：将零散的拼音和上下文编织成自然流畅的句子。
+- **<ruby>縫<rp>(</rp><rt>ぬ</rt><rp>)</rp></ruby>う + <ruby>色<rp>(</rp><rt>いろ</rt><rp>)</rp></ruby>**：将零散的拼音和上下文编织成自然流畅的句子。
 - ~~**[Neuro-sama](https://www.youtube.com/@Neurosama)**：如果它偶尔抽风联想出了什么逆天候选词，请不要惊慌，那只是输入法在自主思考喵~~
 
 ## 许可证
