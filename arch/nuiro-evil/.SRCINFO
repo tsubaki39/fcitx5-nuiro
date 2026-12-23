@@ -1,0 +1,15 @@
+pkgbase = nuiro-evil
+	pkgdesc = Evil-1 language model for Nuiro
+	pkgver = 1
+	pkgrel = 1
+	url = https://huggingface.co/tsubaki39/Evil-1
+	arch = any
+	license = CC-BY-SA-4.0
+	provides = nuiro-model
+	noextract = evil-v1.gguf
+	source = evil-v1.gguf::https://huggingface.co/tsubaki39/Evil-1/resolve/47ea4da59a25a28e635403b5239cd79293907115/evil-1.q8_0.gguf
+	source = evil.conf
+	sha256sums = 4d68a16691aa8b848fe0927018da66efdcc1a8f5cb4c2eacddf94f312d34dd0a
+	sha256sums = e557e4754a9c4f4f1ce9e35ae621d883ddc567d14501eee55f24e47354de6409
+
+pkgname = nuiro-evil

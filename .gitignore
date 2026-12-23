@@ -5,6 +5,5 @@
 /arch/*/fcitx5-nuiro/
 /arch/*/*.pkg.tar.*
 /arch/*/*.gguf
-/arch/*/*.novaplugin
 /arch/*/*.tar.gz
 /arch/*/*.dict.yaml

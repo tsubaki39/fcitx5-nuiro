@@ -1,0 +1,20 @@
+pkgname=nuiro-evil-mini
+pkgver=1
+pkgrel=1
+pkgdesc='Evil-1 Mini language model for Nuiro'
+arch=('any')
+url='https://huggingface.co/tsubaki39/Evil-1'
+license=('CC-BY-SA-4.0')
+provides=('nuiro-model')
+_commit=47ea4da59a25a28e635403b5239cd79293907115
+source=("evil-mini-v$pkgver.gguf::$url/resolve/$_commit/evil-1-mini.q8_0.gguf"
+        "evil-mini.conf")
+noextract=("evil-mini-v$pkgver.gguf")
+sha256sums=('2bc6c5af00bc3ee718b68b4519a480279658875d22546353249feb6fec1402bf'
+            '28d692680e3b1c4a5dbb262de2101382613ea13bb021816c09485c3e499130be')
+
+package() {
+    local dest="$pkgdir/usr/share/fcitx5/nuiro/models"
+    install -Dm644 "evil-mini-v$pkgver.gguf" "$dest/evil-mini.gguf"
+    install -Dm644 evil-mini.conf "$dest/evil-mini.conf"
+}

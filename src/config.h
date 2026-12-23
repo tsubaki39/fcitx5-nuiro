@@ -1,7 +1,7 @@
 #pragma once
 
 #include "catalog.h"
-#include "lexicon.h"
+#include "decoder.h"
 
 #include <fcitx-config/configuration.h>
 #include <fcitx-config/enum.h>
@@ -51,7 +51,8 @@ FCITX_CONFIGURATION(
     OptionWithAnnotation<std::string, ModelChoices> model{
         this, "Model", _("Language model"), "Automatic"};
     Option<int, IntConstrain> threads{this, "Threads", _("Inference threads"), 4, IntConstrain(1, 16)};
-    Option<int, IntConstrain> beam{this, "BeamWidth", _("Beam width"), 4, IntConstrain(1, 8)};
+    Option<int, IntConstrain> beam{
+        this, "BeamWidth", _("Beam width"), nuiro::maxBeamWidth, IntConstrain(1, nuiro::maxBeamWidth)};
     Option<bool> useContext{this, "UseContext", _("Use preceding text for conversion"), true};
     Option<bool> moegirl{this, "Moegirl", _("Use Moegirl dictionary when installed"), true};
     Option<bool> learning{this, "Learning", _("Learn corrections"), true};

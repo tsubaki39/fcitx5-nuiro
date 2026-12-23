@@ -1,0 +1,15 @@
+pkgbase = nuiro-evil-mini
+	pkgdesc = Evil-1 Mini language model for Nuiro
+	pkgver = 1
+	pkgrel = 1
+	url = https://huggingface.co/tsubaki39/Evil-1
+	arch = any
+	license = CC-BY-SA-4.0
+	provides = nuiro-model
+	noextract = evil-mini-v1.gguf
+	source = evil-mini-v1.gguf::https://huggingface.co/tsubaki39/Evil-1/resolve/47ea4da59a25a28e635403b5239cd79293907115/evil-1-mini.q8_0.gguf
+	source = evil-mini.conf
+	sha256sums = 2bc6c5af00bc3ee718b68b4519a480279658875d22546353249feb6fec1402bf
+	sha256sums = 28d692680e3b1c4a5dbb262de2101382613ea13bb021816c09485c3e499130be
+
+pkgname = nuiro-evil-mini

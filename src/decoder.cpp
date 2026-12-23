@@ -2,16 +2,15 @@
 #include "lattice.h"
 #include <algorithm>
 #include <cmath>
-#include <numbers>
 #include <unordered_set>
 
 namespace nuiro {
 namespace {
 using namespace search;
 
-// Two log-linear weights shared by all dictionaries and models.
 constexpr float priorWeight = 1.f / 6;
-constexpr float lengthExponent = 2.f / 3;
+constexpr float beamMargin = 3.5f;
+constexpr int completionBeam = 4;
 
 // Combine a neural route and a word-unigram route in log space. Both
 // routes retain a share of the score even when one dominates the mixture.
@@ -60,10 +59,6 @@ struct Sentence {
     int lastToken;
 };
 
-float normalize(const Frame &frame, size_t length) {
-    return frame.score / std::pow(float(length), lengthExponent) - frame.spelling;
-}
-
 class BeamSearch {
   public:
     BeamSearch(const Lattice &lattice, Model &model, const SearchOptions &options)
@@ -88,22 +83,31 @@ class BeamSearch {
                 }
             }
 
+            if (options_.stop.stop_requested()) return {};
+            prune(next, width);
             prune(final, std::max<size_t>(width, options_.pageSize));
+            // Compare paths of the same depth before length normalization.
+            // A complete spelling can also rule out an unlikely extra split.
+            float best = next.empty() ? -INFINITY : next.front().rank;
+            if (!final.empty()) best = std::max(best, final.front().rank);
             for (auto &e : final) {
                 auto &s = done.emplace_back();
                 s.text = e.parent->text;
                 s.text += e.glyph->text;
                 s.trace = e.parent->trace;
                 s.trace.push_back(e.frame);
-                s.score = normalize(e.frame, e.parent->trace.size());
+                s.score = e.frame.score / std::sqrt(float(e.parent->trace.size())) - e.frame.spelling;
                 s.state = e.parent->state;
                 s.lastToken = e.glyph->token;
             }
-            prune(next, width);
             std::vector<Beam> survivors;
             survivors.reserve(next.size());
-            for (auto &e : next)
+            // Keep a wide beam for ambiguous syllables. A confident prefix
+            // should not force a full batch through every Llama block.
+            for (auto &e : next) {
+                if (best - e.rank > beamMargin) break;
                 survivors.push_back(advance(e));
+            }
             active.swap(survivors);
             if (!active.empty()) model_.evaluate();
         }
@@ -191,14 +195,12 @@ class BeamSearch {
         return next;
     }
 
-    // Only spend a final batch on standalone initials whose best expansions have
-    // likelihoods within a factor of two. Prefer a natural stopping point.
+    // Only rescore near-ties for standalone initials. Prefer a natural stopping point.
     void finishInitials(std::vector<Sentence> &done, size_t width) {
         if (done.size() < 2 || done[0].trace.size() < 3 || !done[0].trace.back().partial) return;
-        float scale = std::pow(float(done[0].trace.size() - 1), lengthExponent);
+        float scale = std::sqrt(float(done[0].trace.size() - 1));
         size_t count = 1;
-        while (count < std::min(width, done.size()) &&
-               (done[0].score - done[count].score) * scale <= std::numbers::ln2_v<float>)
+        while (count < std::min(width, done.size()) && (done[0].score - done[count].score) * scale <= 0.5f)
             ++count;
         if (count < 2) return;
         for (size_t i = 0; i < count; ++i)
@@ -224,7 +226,7 @@ class BeamSearch {
 
 Result Decoder::decode(std::string_view raw, std::string_view context, SearchOptions options) {
     if (options.stop.stop_requested() || raw.empty() || raw.size() > maxInput) return {};
-    options.beam = std::clamp(options.beam, 1, 8);
+    options.beam = std::clamp(options.beam, 1, maxBeamWidth);
     options.pageSize = std::clamp(options.pageSize, 3, 10);
     auto graph = lexicon_.split(raw, std::log(float(options.beam)));
     if (graph.empty() || std::ranges::any_of(graph.best, &Segment::partial)) {
@@ -279,6 +281,10 @@ Result Decoder::mixed(std::string_view raw, std::string_view context, SearchOpti
 Result Decoder::pinyin(std::string_view raw, std::string_view context, SearchOptions options, const Spelling &graph) {
     Result result;
     if (graph.empty()) return result;
+    // A single unfinished syllable changes on the next keystroke. Keep
+    // the wider search for full spelling and multi-initial abbreviations.
+    if (graph.best.back().partial && std::ranges::count(graph.best, true, &Segment::partial) == 1)
+        options.beam = std::min(options.beam, completionBeam);
     Lattice lattice(lexicon_, model_, graph, options);
     if (options.stop.stop_requested()) return {};
     auto sentences = BeamSearch(lattice, model_, options).run(context);

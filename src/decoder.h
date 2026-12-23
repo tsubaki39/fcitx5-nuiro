@@ -21,8 +21,10 @@ struct Result {
     bool mixed = false;
 };
 
+inline constexpr int maxBeamWidth = 8;
+
 struct SearchOptions {
-    int beam = 4;
+    int beam = maxBeamWidth;
     int sentences = 2;
     bool domain = true;
     std::stop_token stop;

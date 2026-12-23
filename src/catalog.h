@@ -10,7 +10,7 @@ struct ModelFile {
     std::filesystem::path path;
     std::string id;
     std::string name;
-    size_t contextLength = 40;
+    size_t contextLength = 32;
     std::filesystem::file_time_type modified;
     bool operator==(const ModelFile &) const = default;
 };

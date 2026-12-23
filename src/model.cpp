@@ -14,17 +14,9 @@
 
 namespace nuiro {
 namespace {
-struct Affine {
-    ggml_tensor *weight;
-    ggml_tensor *bias;
-    ggml_tensor *linear(ggml_context *g, ggml_tensor *x) const { return ggml_add(g, ggml_mul_mat(g, weight, x), bias); }
-    ggml_tensor *norm(ggml_context *g, ggml_tensor *x, float epsilon) const {
-        return ggml_add(g, ggml_mul(g, ggml_norm(g, x, epsilon), weight), bias);
-    }
-};
-
 struct Block {
-    Affine attnNorm, qkv, attnOut, ffnNorm, up, down;
+    ggml_tensor *attnNorm, *query, *key, *value, *attnOut;
+    ggml_tensor *ffnNorm, *gate, *up, *down;
     ggml_tensor *keys = nullptr;
     ggml_tensor *values = nullptr;
 };
@@ -68,16 +60,15 @@ struct Weights {
         size_t operator()(std::string_view s) const { return std::hash<std::string_view>{}(s); }
     };
     std::unordered_map<std::string, int, Hash, std::equal_to<>> ids;
-    ggml_tensor *embedding, *positions, *projection;
-    Affine output;
+    ggml_tensor *embedding, *outputNorm;
     std::vector<Block> blocks;
     int bos, unknown;
-    int width, heads, headSize, vocabulary;
-    float epsilon;
+    int width, heads, kvHeads, headSize, kvWidth, vocabulary;
+    float epsilon, ropeBase;
     size_t capacity, history;
 
     explicit Weights(const ModelFile &info) : file(info.path) {
-        auto invalid = [&] { throw std::runtime_error("Invalid or unsupported GPT-2 GGUF: " + info.path.string()); };
+        auto invalid = [&] { throw std::runtime_error("Invalid or unsupported Llama GGUF: " + info.path.string()); };
         if (file.size() < 24 || std::memcmp(file.data(), GGUF_MAGIC, 4)) invalid();
         ggml_context *meta = nullptr;
         gguf_context_ptr gguf(gguf_init_from_buffer(file.data(), file.size(), {true, &meta}));
@@ -94,48 +85,59 @@ struct Weights {
             if (!value || value > limit) invalid();
             return int(value);
         };
-        auto *arch = gguf_get_val_str(gguf.get(), key("general.architecture", GGUF_TYPE_STRING));
-        if (std::string_view(arch) != "gpt2") invalid();
-        const int layers = dimension("gpt2.block_count", 128);
-        const int positionsCount = dimension("gpt2.context_length", 1u << 20);
-        width = dimension("gpt2.embedding_length", 8192);
-        const int hidden = dimension("gpt2.feed_forward_length", 65536);
-        heads = dimension("gpt2.attention.head_count", width);
+        auto positive = [&](const char *name) {
+            float value = gguf_get_val_f32(gguf.get(), key(name, GGUF_TYPE_FLOAT32));
+            if (!std::isfinite(value) || value <= 0) invalid();
+            return value;
+        };
+        auto stringValue = [&](const char *name) {
+            return std::string_view(gguf_get_val_str(gguf.get(), key(name, GGUF_TYPE_STRING)));
+        };
+        if (stringValue("general.architecture") != "llama" || stringValue("tokenizer.ggml.model") != "bert") invalid();
+        const int layers = dimension("llama.block_count", 128);
+        const int positionsCount = dimension("llama.context_length", 1u << 20);
+        width = dimension("llama.embedding_length", 8192);
+        const int hidden = dimension("llama.feed_forward_length", 65536);
+        heads = dimension("llama.attention.head_count", width);
+        kvHeads = dimension("llama.attention.head_count_kv", heads);
         headSize = width / heads;
-        if (width % heads || headSize % 8 || headSize > 256) invalid();
-        epsilon = gguf_get_val_f32(gguf.get(), key("gpt2.attention.layer_norm_epsilon", GGUF_TYPE_FLOAT32));
-        if (!std::isfinite(epsilon) || epsilon <= 0) invalid();
+        if (width % heads || heads % kvHeads || headSize % 8 || headSize > 256 ||
+            dimension("llama.rope.dimension_count", headSize) != headSize)
+            invalid();
+        kvWidth = kvHeads * headSize;
+        epsilon = positive("llama.attention.layer_norm_rms_epsilon");
+        ropeBase = positive("llama.rope.freq_base");
+        // Evil-1 has no biases or separate language head. Do not silently
+        // ignore extra tensors from an incompatible Llama variant.
+        if (gguf_get_n_tensors(gguf.get()) != 2 + 9 * layers) invalid();
         auto tokens = key("tokenizer.ggml.tokens", GGUF_TYPE_ARRAY);
         auto count = gguf_get_arr_n(gguf.get(), tokens);
         if (!count || count > INT32_MAX || gguf_get_arr_type(gguf.get(), tokens) != GGUF_TYPE_STRING) invalid();
         vocabulary = static_cast<int>(count);
         ids.reserve(count);
         for (int i = 0; i < vocabulary; ++i) {
-            ids.emplace(gguf_get_arr_str(gguf.get(), tokens, i), i);
+            if (!ids.emplace(gguf_get_arr_str(gguf.get(), tokens, i), i).second) invalid();
         }
-        auto tokenId = [&](const char *name, const char *symbol) {
-            if (gguf_find_key(gguf.get(), name) >= 0) {
-                auto id = number(name);
-                if (id >= count) invalid();
-                return int(id);
-            }
-            auto it = ids.find(symbol);
-            if (it == ids.end()) invalid();
-            return it->second;
+        auto tokenId = [&](const char *name, std::string_view symbol) {
+            auto id = number(name);
+            if (id >= count || gguf_get_arr_str(gguf.get(), tokens, id) != symbol) invalid();
+            return int(id);
         };
         bos = tokenId("tokenizer.ggml.bos_token_id", "[CLS]");
         unknown = tokenId("tokenizer.ggml.unknown_token_id", "[UNK]");
+        tokenId("tokenizer.ggml.eos_token_id", "[SEP]");
+        tokenId("tokenizer.ggml.padding_token_id", "[PAD]");
         // Bound the prefix cache independently of a file's training window.
         capacity = std::min(positionsCount, 1024);
         if (capacity <= 1) invalid();
         history = std::min(info.contextLength, (capacity - 1) / 2);
         mapped.reset(ggml_backend_cpu_buffer_from_ptr(file.data(), file.size()));
         if (!mapped) invalid();
-        auto tensor = [&](const std::string &name, int cols, int rows, ggml_type type) {
+        auto tensor = [&](const std::string &name, int cols, int rows = 1) {
             auto *t = ggml_get_tensor(meta, name.c_str());
             auto index = gguf_find_tensor(gguf.get(), name.c_str());
-            if (!t || index < 0 || t->type != type || t->ne[0] != cols || t->ne[1] != rows || t->ne[2] != 1 ||
-                t->ne[3] != 1)
+            if (!t || index < 0 || t->ne[0] != cols || t->ne[1] != rows || t->ne[2] != 1 || t->ne[3] != 1) invalid();
+            if (t->type != GGML_TYPE_F32 && (rows == 1 || (t->type != GGML_TYPE_F16 && t->type != GGML_TYPE_Q8_0)))
                 invalid();
             const size_t start = gguf_get_data_offset(gguf.get());
             const size_t offset = gguf_get_tensor_offset(gguf.get(), index);
@@ -145,27 +147,16 @@ struct Weights {
             }
             return t;
         };
-        auto matrix = [&](const std::string &name, int cols, int rows) {
-            auto *weight = ggml_get_tensor(meta, name.c_str());
-            if (!weight ||
-                (weight->type != GGML_TYPE_F32 && weight->type != GGML_TYPE_F16 && weight->type != GGML_TYPE_Q8_0))
-                invalid();
-            return tensor(name, cols, rows, weight->type);
-        };
-        auto affine = [&](const std::string &name, int in = 0, int out = 1) -> Affine {
-            if (!in) in = width;
-            return {out == 1 ? tensor(name + ".weight", in, out, GGML_TYPE_F32) : matrix(name + ".weight", in, out),
-                    tensor(name + ".bias", out == 1 ? in : out, 1, GGML_TYPE_F32)};
-        };
-        embedding = matrix("token_embd.weight", width, vocabulary);
-        projection = ggml_get_tensor(meta, "output.weight") ? matrix("output.weight", width, vocabulary) : embedding;
-        positions = tensor("position_embd.weight", width, positionsCount, GGML_TYPE_F32);
-        output = affine("output_norm");
+        embedding = tensor("token_embd.weight", width, vocabulary);
+        outputNorm = tensor("output_norm.weight", width);
         for (int i = 0; i < layers; ++i) {
             auto prefix = "blk." + std::to_string(i) + ".";
-            blocks.push_back({affine(prefix + "attn_norm"), affine(prefix + "attn_qkv", width, 3 * width),
-                              affine(prefix + "attn_output", width, width), affine(prefix + "ffn_norm"),
-                              affine(prefix + "ffn_up", width, hidden), affine(prefix + "ffn_down", hidden, width)});
+            blocks.push_back(
+                {tensor(prefix + "attn_norm.weight", width), tensor(prefix + "attn_q.weight", width, width),
+                 tensor(prefix + "attn_k.weight", width, kvWidth), tensor(prefix + "attn_v.weight", width, kvWidth),
+                 tensor(prefix + "attn_output.weight", width, width), tensor(prefix + "ffn_norm.weight", width),
+                 tensor(prefix + "ffn_gate.weight", width, hidden), tensor(prefix + "ffn_up.weight", width, hidden),
+                 tensor(prefix + "ffn_down.weight", hidden, width)});
         }
     }
 };
@@ -197,8 +188,8 @@ struct Model::Impl : Weights {
         cache.reset(ggml_init({(layers * 2 + 1) * ggml_tensor_overhead(), nullptr, true}));
         if (!cache) throw std::bad_alloc();
         for (auto &block : blocks) {
-            block.keys = ggml_new_tensor_2d(cache.get(), GGML_TYPE_F16, width, capacity);
-            block.values = ggml_new_tensor_2d(cache.get(), GGML_TYPE_F16, width, capacity);
+            block.keys = ggml_new_tensor_2d(cache.get(), GGML_TYPE_F16, kvWidth, capacity);
+            block.values = ggml_new_tensor_2d(cache.get(), GGML_TYPE_F16, kvWidth, capacity);
         }
         kv.reset(ggml_backend_alloc_ctx_tensors(cache.get(), cpu.get()));
         allocator.reset(ggml_gallocr_new(ggml_backend_get_default_buffer_type(cpu.get())));
@@ -230,7 +221,7 @@ struct Model::Impl : Weights {
         auto *graph = ggml_new_graph(g);
         auto *x = ggml_new_tensor_1d(g, GGML_TYPE_F32, width);
         ggml_set_input(x);
-        auto *logits = ggml_mul_mat(g, projection, x);
+        auto *logits = ggml_mul_mat(g, embedding, x);
         ggml_set_output(logits);
         ggml_build_forward_expand(graph, logits);
         if (!ggml_gallocr_alloc_graph(allocator.get(), graph)) throw std::bad_alloc();
@@ -253,34 +244,42 @@ struct Model::Impl : Weights {
         for (auto input : {tokens, position, mask})
             ggml_set_input(input);
 
-        auto *x = ggml_add(g, ggml_get_rows(g, embedding, tokens), ggml_get_rows(g, positions, position));
+        auto norm = [&](ggml_tensor *x, ggml_tensor *weight) {
+            return ggml_mul(g, ggml_rms_norm(g, x, epsilon), weight);
+        };
+        auto rotate = [&](ggml_tensor *x, int count) {
+            auto *rows = ggml_reshape_3d(g, x, headSize, count, n);
+            return ggml_rope_ext(g, rows, position, nullptr, headSize, GGML_ROPE_TYPE_NORMAL, capacity, ropeBase, 1, 0,
+                                 1, 0, 0);
+        };
+        auto store = [&](ggml_tensor *table, ggml_tensor *src) {
+            auto *dst = ggml_view_2d(g, table, kvWidth, n, table->nb[1], computed * table->nb[1]);
+            ggml_build_forward_expand(graph, ggml_cpy(g, src, dst));
+            return ggml_view_3d(g, table, headSize, states.size(), kvHeads, table->nb[1], headSize * table->nb[0], 0);
+        };
+        auto *x = ggml_get_rows(g, embedding, tokens);
         for (const auto &block : blocks) {
-            auto *qkv = block.qkv.linear(g, block.attnNorm.norm(g, x, epsilon));
-            auto *q = ggml_view_3d(g, qkv, headSize, heads, n, headSize * sizeof(float), qkv->nb[1], 0);
-            auto store = [&](ggml_tensor *table, int part) {
-                auto *src = ggml_view_2d(g, qkv, width, n, qkv->nb[1], part * width * sizeof(float));
-                auto *dst = ggml_view_2d(g, table, width, n, table->nb[1], computed * table->nb[1]);
-                ggml_build_forward_expand(graph, ggml_cpy(g, src, dst));
-                return ggml_view_3d(g, table, headSize, states.size(), heads, table->nb[1], headSize * table->nb[0], 0);
-            };
-            auto *k = store(block.keys, 1);
-            auto *v = store(block.values, 2);
+            auto *input = norm(x, block.attnNorm);
+            auto *q = rotate(ggml_mul_mat(g, block.query, input), heads);
+            auto *k = store(block.keys, rotate(ggml_mul_mat(g, block.key, input), kvHeads));
+            auto *v = store(block.values, ggml_mul_mat(g, block.value, input));
             auto *attention = ggml_flash_attn_ext(g, ggml_permute(g, q, 0, 2, 1, 3), k, v, mask,
                                                   1.f / std::sqrt(float(headSize)), 0, 0);
-            x = ggml_add(g, x, block.attnOut.linear(g, ggml_reshape_2d(g, attention, width, n)));
-            auto *ff = block.up.linear(g, block.ffnNorm.norm(g, x, epsilon));
-            x = ggml_add(g, x, block.down.linear(g, ggml_gelu(g, ff)));
+            x = ggml_add(g, x, ggml_mul_mat(g, block.attnOut, ggml_reshape_2d(g, attention, width, n)));
+            auto *ff = norm(x, block.ffnNorm);
+            auto *active = ggml_swiglu_split(g, ggml_mul_mat(g, block.gate, ff), ggml_mul_mat(g, block.up, ff));
+            x = ggml_add(g, x, ggml_mul_mat(g, block.down, active));
         }
         // During prefill only the last row participates in the search.
         // The vocabulary projection is much larger than the hidden vectors.
-        auto *encoded = output.norm(g, x, epsilon);
+        auto *encoded = norm(x, outputNorm);
         auto skip = prefill ? n - 1 : 0;
         x = encoded;
         if (skip) {
             ggml_set_output(encoded);
             x = ggml_view_2d(g, encoded, width, 1, encoded->nb[1], skip * encoded->nb[1]);
         }
-        auto *logits = ggml_mul_mat(g, projection, x);
+        auto *logits = ggml_mul_mat(g, embedding, x);
         ggml_set_output(logits);
         ggml_build_forward_expand(graph, logits);
         if (!ggml_gallocr_alloc_graph(allocator.get(), graph)) throw std::bad_alloc();

@@ -107,51 +107,95 @@ void testEditing() {
     check(charCount("你𠮷a") == 3 && tail("你𠮷a", 2) == "𠮷a", "UTF-8 offsets");
 }
 
-// A one-block model with an independent output head. It deliberately has
-// different dimensions, vocabulary and special IDs from the packaged files.
-void makeModel(const std::filesystem::path &file) {
+// A tiny tied Llama with four query heads and two KV heads. Nonzero
+// weights exercise rotation, grouped attention and both SwiGLU projections.
+void makeModel(const std::filesystem::path &file, unsigned kvHeads = 2, float base = 5000.f) {
     gguf_context_ptr model(gguf_init_empty());
     ggml_context_ptr tensors(ggml_init({1 << 20, nullptr, false}));
-    constexpr int width = 64;
-    const char *tokens[] = {"我", "你", "好", "[UNK]", "[CLS]"};
+    constexpr int width = 128;
+    const char *tokens[] = {"我", "你", "好", "[UNK]", "[CLS]", "[SEP]", "[PAD]"};
     auto *meta = model.get();
-    gguf_set_val_str(meta, "general.architecture", "gpt2");
-    gguf_set_val_u32(meta, "gpt2.block_count", 1);
-    gguf_set_val_u32(meta, "gpt2.context_length", 64);
-    gguf_set_val_u32(meta, "gpt2.embedding_length", width);
-    gguf_set_val_u32(meta, "gpt2.feed_forward_length", width * 2);
-    gguf_set_val_u32(meta, "gpt2.attention.head_count", 1);
-    gguf_set_val_f32(meta, "gpt2.attention.layer_norm_epsilon", 0.00001f);
+    gguf_set_val_str(meta, "general.architecture", "llama");
+    gguf_set_val_u32(meta, "llama.block_count", 1);
+    gguf_set_val_u32(meta, "llama.context_length", 64);
+    gguf_set_val_u32(meta, "llama.embedding_length", width);
+    gguf_set_val_u32(meta, "llama.feed_forward_length", width * 2);
+    gguf_set_val_u32(meta, "llama.attention.head_count", 4);
+    gguf_set_val_u32(meta, "llama.attention.head_count_kv", kvHeads);
+    gguf_set_val_f32(meta, "llama.attention.layer_norm_rms_epsilon", 1e-5f);
+    gguf_set_val_u32(meta, "llama.rope.dimension_count", 32);
+    gguf_set_val_f32(meta, "llama.rope.freq_base", base);
+    gguf_set_val_str(meta, "tokenizer.ggml.model", "bert");
     gguf_set_arr_str(meta, "tokenizer.ggml.tokens", tokens, std::size(tokens));
-    auto tensor = [&](const std::string &name, int in, int out = 1) {
+    gguf_set_val_u32(meta, "tokenizer.ggml.unknown_token_id", 3);
+    gguf_set_val_u32(meta, "tokenizer.ggml.bos_token_id", 4);
+    gguf_set_val_u32(meta, "tokenizer.ggml.eos_token_id", 5);
+    gguf_set_val_u32(meta, "tokenizer.ggml.padding_token_id", 6);
+    uint32_t seed = 73;
+    auto tensor = [&](const char *name, int in, int out = 1) {
         auto *value = ggml_new_tensor_2d(tensors.get(), GGML_TYPE_F32, in, out);
-        ggml_set_name(value, name.c_str());
-        gguf_add_tensor(meta, ggml_set_zero(value));
-    };
-    auto affine = [&](const std::string &name, int in, int out = 1) {
-        tensor(name + ".weight", in, out);
-        tensor(name + ".bias", out == 1 ? in : out);
+        ggml_set_name(value, name);
+        for (int i = 0; i < in * out; ++i) {
+            seed = seed * 1664525 + 1013904223;
+            static_cast<float *>(value->data)[i] = (int((seed >> 24) % 17) - 8) / 64.f + (out == 1);
+        }
+        gguf_add_tensor(meta, value);
     };
     tensor("token_embd.weight", width, std::size(tokens));
-    tensor("position_embd.weight", width, 64);
-    tensor("output.weight", width, std::size(tokens));
-    affine("output_norm", width);
-    affine("blk.0.attn_norm", width);
-    affine("blk.0.attn_qkv", width, width * 3);
-    affine("blk.0.attn_output", width, width);
-    affine("blk.0.ffn_norm", width);
-    affine("blk.0.ffn_up", width, width * 2);
-    affine("blk.0.ffn_down", width * 2, width);
+    tensor("output_norm.weight", width);
+    tensor("blk.0.attn_norm.weight", width);
+    tensor("blk.0.attn_q.weight", width, width);
+    tensor("blk.0.attn_k.weight", width, width / 2);
+    tensor("blk.0.attn_v.weight", width, width / 2);
+    tensor("blk.0.attn_output.weight", width, width);
+    tensor("blk.0.ffn_norm.weight", width);
+    tensor("blk.0.ffn_gate.weight", width, width * 2);
+    tensor("blk.0.ffn_up.weight", width, width * 2);
+    tensor("blk.0.ffn_down.weight", width * 2, width);
     check(gguf_write_to_file(meta, file.c_str(), false), "create test model");
 }
 
-void testDiscovery(const std::filesystem::path &dir) {
+void testInference(Model &model) {
+    check(model.vocabularySize() == 7 && model.layers() == 1 && model.contextLength() == 23,
+          "dimensions from metadata");
+    auto me = model.token("我"), you = model.token("你"), good = model.token("好");
+    check(me == 0 && you == 1 && good == 2 && model.token("𠮷") == -1, "character lookup");
+    // Reference log probabilities from a dense, double-precision forward pass.
+    // Allow for the half-precision KV cache and attention kernel.
+    auto expect = [&](int state, int token, float score) {
+        check(std::abs(model.logProbability(state, token) - score) < 0.003f, "Llama log probability");
+    };
+    int root = model.begin("我", 8);
+    expect(root, you, -2.033013f);
+    int a = model.append(root, you), b = model.append(root, good);
+    model.evaluate();
+    expect(a, good, -2.133397f);
+    expect(b, you, -2.632643f);
+    int c = model.append(b, you), d = model.append(a, good);
+    model.evaluate();
+    expect(c, you, -0.868094f);
+    expect(d, good, -1.296387f);
+    check(model.evaluated() == 6 && model.begin("我你好", 1) == d, "reuse selected branch");
+    expect(model.begin("", 1), me, -1.221198f);
+    check(model.evaluated() == 6, "project previously hidden prefix");
+    int unknown = model.append(root, model.token("𠮷"));
+    check(unknown == model.append(root, model.token("[UNK]")), "unknown character fallback");
+    model.evaluate();
+    expect(unknown, me, -2.441758f);
+    model.clear();
+    expect(model.begin("我你好", 1), good, -1.296387f);
+}
+
+void testDiscovery(const std::filesystem::path &dir, const std::string &base) {
     std::array dirs{dir / "home", dir / "system"};
     auto home = dirs[0] / "nuiro/models";
     auto system = dirs[1] / "nuiro/models";
     std::filesystem::create_directories(home);
     std::filesystem::create_directories(system);
     makeModel(home / "local.gguf");
+    makeModel(home / "invalid-group.gguf", 3);
+    makeModel(home / "wrong-kv-shape.gguf", 1);
+    makeModel(home / "invalid-rope.gguf", 2, 0);
     std::ofstream(home / "local.conf") << "Name=Local model\nContextLength=23\n";
     std::ofstream(home / "not-a-model.gguf") << "invalid";
     std::ofstream(home / "custom.gguf") << "GGUF";
@@ -169,11 +213,17 @@ void testDiscovery(const std::filesystem::path &dir) {
     check(found[1].name == "custom" && found[1].id == "custom", "metadata fallback");
     check(found[1].path == system / "custom.gguf", "unusable files cannot shadow valid weights");
     Model model(found[0], 1);
-    check(model.vocabularySize() == 5 && model.layers() == 1 && model.contextLength() == 23,
-          "dimensions from metadata");
-    int state = model.begin("我", 1);
-    check(std::abs(std::exp(model.logProbability(state, model.token("你"))) - 0.2f) < 1e-5f,
-          "synthetic model inference");
+    testInference(model);
+    Lexicon dictionary(base, "", {});
+    Decoder decoder(dictionary, model);
+    auto sentence = decoder.decode("ni'hao", "我");
+    check(sentence.boundaries == std::vector<size_t>{3, 6} && !sentence.candidates.empty() &&
+              sentence.candidates.front().text == "你好" && sentence.candidates.front().consumed == 6,
+          "full spelling through the model and dictionary");
+    auto evaluated = model.evaluated();
+    auto repeated = decoder.decode("nihao", "我");
+    check(!repeated.candidates.empty() && repeated.candidates.front().text == "你好" && model.evaluated() == evaluated,
+          "reuse the same character prefix across spelling edits");
     std::filesystem::remove_all(dir);
 }
 
@@ -206,7 +256,7 @@ int main(int argc, char **argv) try {
     check(argc == 4, "test arguments");
     testSpelling(argv[1], argv[2]);
     testEditing();
-    testDiscovery(std::string(argv[3]) + ".models");
+    testDiscovery(std::string(argv[3]) + ".models", argv[1]);
     testHistory(argv[3]);
     std::ofstream(argv[3]) << "not a dictionary";
     try {
