@@ -3,9 +3,11 @@
 #include "history.h"
 #include "lexicon.h"
 #include "model.h"
+#include "worker.h"
 
 #include <algorithm>
 #include <cmath>
+#include <fcitx-utils/event.h>
 #include <filesystem>
 #include <fstream>
 #include <ggml-cpp.h>
@@ -63,6 +65,9 @@ void testSpelling(const std::string &base, const std::string &extra) {
     check(dictionary.split("").empty() && dictionary.split("q!a").empty(), "invalid spelling");
     check(dictionary.split(std::string(maxInput + 1, 'n')).empty(), "input limit");
     check(!dictionary.split("lue").empty() && !dictionary.split("zhognguo").empty(), "aliases");
+    check(std::ranges::count(lookup(dictionary, dictionary.split("zohngguo")), "中国",
+                             &Match::text) == 1,
+          "adjacent transposition");
     auto rare = lookup(dictionary, dictionary.split("ji"));
     check(rare.front().text == "𠮷", "supplementary character");
 
@@ -259,12 +264,34 @@ void testHistory(const std::filesystem::path &path) {
     check(history.save() && !History(path).contains("ni", "泥"), "forget");
     std::filesystem::remove(path);
 }
+
+void testWorker() {
+    fcitx::EventLoop loop;
+    Worker worker(loop);
+    std::promise<void> started, release;
+    auto first = worker.submit(
+        [&] {
+            started.set_value();
+            release.get_future().wait();
+            return Result{};
+        },
+        {});
+    started.get_future().wait();
+    auto compute = [] { return Result{{{"新", 1}}, {1}}; };
+    auto skipped = worker.submit(compute, {});
+    auto last = worker.submit(compute, {});
+    release.set_value();
+    first.get();
+    check(skipped.get().candidates.empty() && last.get().candidates.size() == 1,
+          "latest task wins");
+}
 } // namespace
 
 int main(int argc, char **argv) try {
     check(argc == 4, "test arguments");
     testSpelling(argv[1], argv[2]);
     testEditing();
+    testWorker();
     testDiscovery(std::string(argv[3]) + ".models", argv[1]);
     testHistory(argv[3]);
     std::ofstream(argv[3]) << "not a dictionary";

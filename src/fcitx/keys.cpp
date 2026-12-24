@@ -102,9 +102,20 @@ bool Engine::punctuation(InputContext *ic, const Key &key) {
     bool afterDigit = std::exchange(s->lastDigit, key.isDigit());
     std::string punc;
     if (*config_.punctuation) {
+        auto quote = [&](bool &open, std::string_view left, std::string_view right) {
+            // Cursor movement or deletion can invalidate our local toggle.
+            if (auto line = precedingLine(ic)) {
+                auto l = line->rfind(left), r = line->rfind(right);
+                open = l != line->npos && (r == line->npos || l > r);
+            }
+            return std::exchange(open, !open) ? right : left;
+        };
         switch (ch) {
         case '.':
-            if (!afterDigit) punc = "。";
+        case ':':
+            if (auto line = precedingLine(ic); line && !line->empty())
+                afterDigit |= line->back() >= '0' && line->back() <= '9';
+            if (!afterDigit) punc = ch == '.' ? "。" : "：";
             break;
         case ',':
             punc = "，";
@@ -114,9 +125,6 @@ bool Engine::punctuation(InputContext *ic, const Key &key) {
             break;
         case '?':
             punc = "？";
-            break;
-        case ':':
-            punc = "：";
             break;
         case ';':
             punc = "；";
@@ -152,10 +160,10 @@ bool Engine::punctuation(InputContext *ic, const Key &key) {
             punc = "——";
             break;
         case '"':
-            punc = std::exchange(s->doubleQuote, !s->doubleQuote) ? "”" : "“";
+            punc = quote(s->doubleQuote, "“", "”");
             break;
         case '\'':
-            punc = std::exchange(s->singleQuote, !s->singleQuote) ? "’" : "‘";
+            punc = quote(s->singleQuote, "‘", "’");
             break;
         }
     }

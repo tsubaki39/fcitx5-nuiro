@@ -114,6 +114,7 @@ Engine::Engine(Instance *instance)
             auto *s = ic->propertyFor(&factory_);
             if (event.oldFlags().testAny(CapabilityFlag::PasswordOrSensitive) != sensitive(ic)) {
                 s->recent.clear();
+                s->doubleQuote = s->singleQuote = s->lastDigit = false;
                 if (!s->composition.raw.empty()) clear(ic);
             } else if (!s->composition.raw.empty() &&
                        event.oldFlags().test(CapabilityFlag::Preedit) !=
@@ -260,17 +261,23 @@ void Engine::reset(const InputMethodEntry &, InputContextEvent &event) {
     clear(ic);
 }
 
+std::optional<std::string_view> Engine::precedingLine(InputContext *ic) const {
+    if (!*config_.useContext || sensitive(ic) ||
+        !ic->capabilityFlags().test(CapabilityFlag::SurroundingText))
+        return {};
+    const auto &text = ic->surroundingText();
+    if (!text.isValid()) return {};
+    auto cursor = std::min(text.anchor(), text.cursor());
+    if (!cursor) return std::string_view{};
+    auto bytes = utf8::ncharByteLength(text.text().begin(), cursor);
+    auto before = std::string_view(text.text()).substr(0, bytes);
+    return before.substr(before.find_last_of("\r\n") + 1);
+}
+
 std::string Engine::preceding(InputContext *ic) const {
     if (!*config_.useContext || sensitive(ic)) return {};
-    const auto &text = ic->surroundingText();
-    if (ic->capabilityFlags().test(CapabilityFlag::SurroundingText) && text.isValid()) {
-        auto cursor = std::min(text.anchor(), text.cursor());
-        if (!cursor) return {};
-        auto bytes = utf8::ncharByteLength(text.text().begin(), cursor);
-        auto before = std::string_view(text.text()).substr(0, bytes);
-        auto start = before.find_last_of("\r\n");
-        return std::string(tail(before.substr(start + 1), model_ ? model_->contextLength() : 0));
-    }
+    if (auto line = precedingLine(ic))
+        return std::string(tail(*line, model_ ? model_->contextLength() : 0));
     return ic->propertyFor(&factory_)->recent;
 }
 

@@ -212,7 +212,14 @@ struct Lexicon::Impl {
                         add(prefixes, s.substr(0, i), completionCost, true);
                 }
                 if (options.typo) {
-                    if (s.ends_with("ng")) add(forms, s.substr(0, s.size() - 2) + "gn", 2.8f);
+                    // Only swap the first two letters within a digraph initial.
+                    bool digraph =
+                        s.starts_with("zh") || s.starts_with("ch") || s.starts_with("sh");
+                    for (size_t i = digraph ? 1 : 2; i < s.size(); ++i) {
+                        auto swapped = s;
+                        std::swap(swapped[i - 1], swapped[i]);
+                        if (!inventory.contains(swapped)) add(forms, swapped, 2.8f);
+                    }
                     if (s.ends_with("iu")) add(forms, s.substr(0, s.size() - 2) + "iou", 1);
                     if (s.ends_with("ui")) add(forms, s.substr(0, s.size() - 2) + "uei", 1);
                     if (s.ends_with("un")) add(forms, s.substr(0, s.size() - 2) + "uen", 1);

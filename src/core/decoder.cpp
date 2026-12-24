@@ -61,7 +61,7 @@ struct Sentence {
 
 class BeamSearch {
   public:
-    BeamSearch(const Lattice &lattice, Model &model, const SearchOptions &options)
+    BeamSearch(Lattice &lattice, Model &model, const SearchOptions &options)
         : lattice_(lattice), model_(model), options_(options) {}
 
     std::vector<Sentence> run(std::string_view context) {
@@ -70,6 +70,7 @@ class BeamSearch {
         auto width = std::min<size_t>(options_.beam, model_.searchCapacity() / depth);
         if (!width) return {};
         int root = model_.begin(context, depth * width);
+        if (!context.empty()) lattice_.rerank(model_, root);
         std::vector<Beam> active{{{}, {Frame{}}, {}, root}};
         std::vector<Sentence> done;
         std::vector<Extension> next, final;
@@ -223,7 +224,7 @@ class BeamSearch {
         std::stable_sort(done.begin(), done.begin() + count, better);
     }
 
-    const Lattice &lattice_;
+    Lattice &lattice_;
     Model &model_;
     const SearchOptions &options_;
 };

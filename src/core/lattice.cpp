@@ -70,4 +70,19 @@ Lattice::Lattice(const Lexicon &dict, const Model &model, const Spelling &graph,
         if (!arcs_[i].empty()) dict.lookup(graph, i, options.domain, add);
     }
 }
+
+// Reuse the already-computed root distribution to rerank non-sentence
+// word and single-character candidates by preceding context.
+void Lattice::rerank(const Model &model, int root) {
+    float uniform = std::log(float(model.vocabularySize()));
+    for (auto *list : {&words, &singles}) {
+        for (auto &prefix : *list) {
+            auto text = prefix.text;
+            int token = model.token(popChar(text));
+            if (token < 0) continue;
+            float lift = model.logProbability(root, token) + uniform;
+            prefix.score += 0.3f * std::clamp(lift, -4.f, 4.f);
+        }
+    }
+}
 } // namespace nuiro::search

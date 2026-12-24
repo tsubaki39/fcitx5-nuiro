@@ -50,6 +50,7 @@ class Lattice {
   public:
     Lattice(const Lexicon &dict, const Model &model, const Spelling &graph,
             const SearchOptions &options);
+    void rerank(const Model &model, int root);
     const std::vector<Arc> &operator[](size_t offset) const { return arcs_[offset]; }
     size_t end() const { return arcs_.size() - 1; }
     size_t depth() const { return depth_; }

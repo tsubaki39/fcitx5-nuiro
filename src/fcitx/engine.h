@@ -8,6 +8,7 @@
 #include <fcitx/action.h>
 #include <fcitx/inputmethodengine.h>
 #include <fcitx/instance.h>
+#include <optional>
 
 namespace nuiro {
 class Engine final : public fcitx::InputMethodEngineV3 {
@@ -42,6 +43,7 @@ class Engine final : public fcitx::InputMethodEngineV3 {
     bool edit(Composition &c, const fcitx::Key &key);
     bool punctuation(fcitx::InputContext *ic, const fcitx::Key &key);
     bool candidates(fcitx::InputContext *ic, const fcitx::Key &key);
+    std::optional<std::string_view> precedingLine(fcitx::InputContext *ic) const;
     std::string preceding(fcitx::InputContext *ic) const;
 
     fcitx::Instance *instance_;
