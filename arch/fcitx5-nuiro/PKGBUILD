@@ -7,7 +7,7 @@ url='https://github.com/tsubaki39/fcitx5-nuiro'
 license=('GPL-3.0-only')
 depends=('fcitx5>=5.1.13' 'ggml' 'glibc' 'hicolor-icon-theme' 'libgcc' 'libstdc++')
 makedepends=('cmake' 'git' 'ninja')
-optdepends=('nuiro-moegirl: Moegirl Pinyin dictionary')
+optdepends=('nuiro-moegirl: Moegirlpedia Pinyin dictionary')
 source=("git+$url.git#tag=v$pkgver")
 sha256sums=('2596b8cafcc10d7149ad5b3fdf23591387a339ace46bacd6c5f049d1d4c88c43')
 

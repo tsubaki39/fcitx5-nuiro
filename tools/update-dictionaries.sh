@@ -37,7 +37,7 @@ update_ice() (
         return
     fi
     if ! git -C upstream merge-base --is-ancestor "$_commit" "$commit"; then
-        echo "Refusing to replace $_commit with a non-descendant Ice commit ($commit)." >&2
+        echo "Refusing to replace $_commit with a non-descendant Rime Ice commit ($commit)." >&2
         exit 1
     fi
 

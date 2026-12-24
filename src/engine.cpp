@@ -126,7 +126,8 @@ void Engine::updateActions() {
     width_.setHotkey(*config_.toggleWidth);
     context_.setChecked(*config_.useContext);
     context_.setIcon("fcitx-nuiro");
-    context_.setShortText(_("Use preceding text for conversion"));
+    context_.setShortText(_("Context-aware conversion"));
+    context_.setLongText(_("Use preceding text for conversion"));
 }
 
 void Engine::configure() {
@@ -483,7 +484,7 @@ void Engine::render(InputContext *ic) {
     list->setGlobalCursorIndex(0);
     panel.setCandidateList(std::move(list));
     if (!lexicon_ || !model_)
-        panel.setAuxUp(Text(_("Nuiro requires the Ice dictionary and a language model")));
+        panel.setAuxUp(Text(_("Nuiro requires a base dictionary and a language model")));
     else if (c.forgetting)
         panel.setAuxUp(Text(_("Select a learned word to forget")));
     updatePreedit(ic);

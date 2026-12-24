@@ -83,6 +83,14 @@ sudo cmake --install build
 - **<ruby>縫<rp>(</rp><rt>ぬ</rt><rp>)</rp></ruby>う + <ruby>色<rp>(</rp><rt>いろ</rt><rp>)</rp></ruby>**：将零散的拼音和上下文编织成自然流畅的句子。
 - ~~**[Neuro-sama](https://www.youtube.com/@Neurosama)**：如果它偶尔抽风联想出了什么逆天候选词，请不要惊慌，那只是输入法在自主思考喵~~
 
+## 致谢
+
+- [Fcitx 5](https://github.com/fcitx/fcitx5) — 输入法框架
+- [fcitx5-chinese-addons](https://github.com/fcitx/fcitx5-chinese-addons) — 功能与交互参考
+- [ggml](https://github.com/ggml-org/ggml) — 机器学习张量库
+- [rime-ice](https://github.com/iDvel/rime-ice) — 雾凇拼音词库
+- [mw2fcitx](https://github.com/outloudvi/mw2fcitx) — 萌娘百科词库
+
 ## 许可证
 
 [GPL-3.0-only](LICENSE)

@@ -38,10 +38,10 @@ FCITX_CONFIG_ENUM_NAME_WITH_I18N(NuiroSwitch, N_("Commit current preedit"), N_("
 FCITX_CONFIGURATION(
     NuiroFuzzy,
     Option<bool> typo{this, "CommonTypo", _("Correct common typos"), true};
-    Option<bool> retroflex{this, "Retroflex", _("z, c, s ↔ zh, ch, sh"), false};
-    Option<bool> nasal{this, "Nasal", _("an, en, in ↔ ang, eng, ing"), false};
-    Option<bool> nl{this, "NL", _("n ↔ l"), false};
-    Option<bool> fh{this, "FH", _("f ↔ h"), false};
+    Option<bool> retroflex{this, "Retroflex", "z, c, s ↔ zh, ch, sh", false};
+    Option<bool> nasal{this, "Nasal", "an, en, in ↔ ang, eng, ing", false};
+    Option<bool> nl{this, "NL", "n ↔ l", false};
+    Option<bool> fh{this, "FH", "f ↔ h", false};
 )
 
 FCITX_CONFIGURATION(
@@ -54,7 +54,7 @@ FCITX_CONFIGURATION(
     Option<int, IntConstrain> beam{
         this, "BeamWidth", _("Beam width"), nuiro::maxBeamWidth, IntConstrain(1, nuiro::maxBeamWidth)};
     Option<bool> useContext{this, "UseContext", _("Use preceding text for conversion"), true};
-    Option<bool> moegirl{this, "Moegirl", _("Use Moegirl dictionary when installed"), true};
+    Option<bool> moegirl{this, "Moegirl", _("Use Moegirlpedia dictionary"), true};
     Option<bool> learning{this, "Learning", _("Learn corrections"), true};
 
     Option<int, IntConstrain> pageSize{this, "PageSize", _("Candidates per page"), 7, IntConstrain(3, 10)};
@@ -67,7 +67,7 @@ FCITX_CONFIGURATION(
 
     Option<bool> abbreviation{this, "Abbreviation", _("Allow initials"), true};
     Option<bool> completion{this, "Completion", _("Complete unfinished syllables"), true};
-    Option<NuiroFuzzy> fuzzy{this, "Fuzzy", _("Fuzzy pinyin")};
+    Option<NuiroFuzzy> fuzzy{this, "Fuzzy", _("Fuzzy Pinyin")};
     Option<bool> punctuation{this, "Punctuation", _("Chinese punctuation"), true};
     Option<bool> fullWidth{this, "FullWidth", _("Fullwidth characters"), false};
     Option<bool> emoji{this, "Emoji", _("Show emoji"), true};

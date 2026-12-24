@@ -1,9 +1,23 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: fcitx5-nuiro 2.0.0\n"
+"PO-Revision-Date: 2026-12-24 12:25+0800\n"
+"Last-Translator: tsubaki39\n"
+"Language-Team: Chinese (Simplified)\n"
 "Language: zh_CN\n"
+"MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+msgid "Full Pinyin"
+msgstr "全拼"
+
+msgid "Ziranma"
+msgstr "自然码双拼"
+
+msgid "Xiaohe"
+msgstr "小鹤双拼"
 
 msgid "Automatic"
 msgstr "自动"
@@ -21,13 +35,16 @@ msgid "Commit current preedit"
 msgstr "提交当前输入"
 
 msgid "Commit default selection"
-msgstr "提交首选词"
+msgstr "提交首选候选"
 
 msgid "Clear"
 msgstr "清空"
 
 msgid "Correct common typos"
-msgstr "常见拼写纠错"
+msgstr "常见拼音纠错"
+
+msgid "Pinyin layout"
+msgstr "拼音方案"
 
 msgid "Language model"
 msgstr "语言模型"
@@ -41,7 +58,7 @@ msgstr "搜索宽度"
 msgid "Use preceding text for conversion"
 msgstr "结合上下文转换"
 
-msgid "Use Moegirl dictionary when installed"
+msgid "Use Moegirlpedia dictionary"
 msgstr "启用萌娘百科词库"
 
 msgid "Learn corrections"
@@ -68,7 +85,7 @@ msgstr "启用简拼"
 msgid "Complete unfinished syllables"
 msgstr "补全未完成音节"
 
-msgid "Fuzzy pinyin"
+msgid "Fuzzy Pinyin"
 msgstr "模糊拼音"
 
 msgid "Chinese punctuation"
@@ -116,29 +133,20 @@ msgstr "选择第三候选"
 msgid "Forget word"
 msgstr "遗忘词条"
 
-msgid "Pin candidate"
-msgstr "置顶候选"
-
 msgid "Toggle Chinese punctuation"
 msgstr "切换中英文标点"
 
 msgid "Toggle character width"
 msgstr "切换全半角"
 
-msgid "Nuiro requires the Ice dictionary and a language model"
-msgstr "Nuiro 需要安装雾凇词库和语言模型"
+msgid "Pin candidate"
+msgstr "置顶候选"
+
+msgid "Context-aware conversion"
+msgstr "上下文转换"
+
+msgid "Nuiro requires a base dictionary and a language model"
+msgstr "Nuiro 需要安装基础词库和语言模型"
 
 msgid "Select a learned word to forget"
 msgstr "请选择要遗忘的词条"
-
-msgid "Pinyin layout"
-msgstr "拼音方案"
-
-msgid "Full Pinyin"
-msgstr "全拼"
-
-msgid "Ziranma"
-msgstr "自然码双拼"
-
-msgid "Xiaohe"
-msgstr "小鹤双拼"

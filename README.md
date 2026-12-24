@@ -51,7 +51,7 @@ paru -S nuiro-moegirl  # optional
 | --- | --- |
 | `fcitx5-nuiro` | Fcitx 5 input method engine |
 | `nuiro-ice` | Base Pinyin dictionary ([rime-ice](https://github.com/iDvel/rime-ice)) |
-| `nuiro-moegirl` | Optional Moegirl dictionary ([mw2fcitx](https://github.com/outloudvi/mw2fcitx)) |
+| `nuiro-moegirl` | Optional Moegirlpedia dictionary ([mw2fcitx](https://github.com/outloudvi/mw2fcitx)) |
 | `nuiro-evil` | [Evil-1](https://huggingface.co/tsubaki39/Evil-1) model (76M) |
 | `nuiro-evil-mini` | [Evil-1 Mini](https://huggingface.co/tsubaki39/Evil-1) model (38M) |
 
@@ -82,6 +82,14 @@ For dictionary compilation and model installation, see the PKGBUILDs under [arch
 - **Neuro**: Short for neural network.
 - **<ruby>縫<rp>(</rp><rt>ぬ</rt><rp>)</rp></ruby>う + <ruby>色<rp>(</rp><rt>いろ</rt><rp>)</rp></ruby>**: Weaving fragmented Pinyin and context into natural sentences.
 - ~~**[Neuro-sama](https://www.youtube.com/@Neurosama)**: If it occasionally comes up with an unhinged candidate, don't panic — the input method is just thinking for itself.~~
+
+## Acknowledgements
+
+- [Fcitx 5](https://github.com/fcitx/fcitx5) — Input method framework
+- [fcitx5-chinese-addons](https://github.com/fcitx/fcitx5-chinese-addons) — Feature and behavior reference
+- [ggml](https://github.com/ggml-org/ggml) — Tensor library for machine learning
+- [rime-ice](https://github.com/iDvel/rime-ice) — Rime Ice Pinyin dictionary
+- [mw2fcitx](https://github.com/outloudvi/mw2fcitx) — Moegirlpedia Pinyin dictionary
 
 ## License
 
