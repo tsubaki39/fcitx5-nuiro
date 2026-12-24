@@ -1,21 +1,21 @@
 pkgname=nuiro-moegirl
 pkgver=20261211
-pkgrel=2
+pkgrel=3
 pkgdesc='Moegirlpedia Pinyin dictionary for Nuiro'
 arch=('any')
 url='https://github.com/outloudvi/mw2fcitx'
 license=('CC-BY-NC-SA-3.0')
 makedepends=('git')
-_nuiro_ver=2.0.0
+_nuiro_ver=2.0.1
 source=("moegirl-$pkgver.dict.yaml::$url/releases/download/$pkgver/moegirl.dict.yaml"
         "git+https://github.com/tsubaki39/fcitx5-nuiro.git#tag=v$_nuiro_ver"
         'NOTICE')
 sha256sums=('da2eb46b1cdfe3a28b9861ce5aaaee3d15528eacb8c90b7398667d9794d5aee4'
-            '2596b8cafcc10d7149ad5b3fdf23591387a339ace46bacd6c5f049d1d4c88c43'
+            '67fa8f457deb2b3725235a675adb6eae6937c86b7aa1a42be578a74dbc6b1dad'
             '1d8fba6f9c4a78d36bbc8a3689a5107e0302ece9b9c08c8a5573afe239eb2dbf')
 
 build() {
-    g++ -std=c++20 $CPPFLAGS $CXXFLAGS -Ifcitx5-nuiro/src fcitx5-nuiro/tools/dict.cpp $LDFLAGS -o nuiro-dict
+    g++ -std=c++20 $CPPFLAGS $CXXFLAGS -Ifcitx5-nuiro/src/core fcitx5-nuiro/tools/dict.cpp $LDFLAGS -o nuiro-dict
     ./nuiro-dict moegirl.nuiro "moegirl-$pkgver.dict.yaml"
 }
 

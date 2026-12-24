@@ -7,14 +7,14 @@ url='https://github.com/iDvel/rime-ice'
 license=('GPL-3.0-only')
 makedepends=('git')
 _commit=1b6b7d8f02889df9a7fb17e6597bcb4b3835c8f9
-_nuiro_ver=2.0.0
+_nuiro_ver=2.0.1
 source=("rime-ice-$_commit.tar.gz::$url/archive/$_commit.tar.gz"
         "git+https://github.com/tsubaki39/fcitx5-nuiro.git#tag=v$_nuiro_ver")
 sha256sums=('ad55a020d6de3d3a4cd26fa4411b6c7d546865a14d952f14f1c848e77c71d672'
-            '2596b8cafcc10d7149ad5b3fdf23591387a339ace46bacd6c5f049d1d4c88c43')
+            '67fa8f457deb2b3725235a675adb6eae6937c86b7aa1a42be578a74dbc6b1dad')
 
 build() {
-    g++ -std=c++20 $CPPFLAGS $CXXFLAGS -Ifcitx5-nuiro/src fcitx5-nuiro/tools/dict.cpp $LDFLAGS -o nuiro-dict
+    g++ -std=c++20 $CPPFLAGS $CXXFLAGS -Ifcitx5-nuiro/src/core fcitx5-nuiro/tools/dict.cpp $LDFLAGS -o nuiro-dict
     ./nuiro-dict ice.nuiro --english "rime-ice-$_commit/en_dicts/en_ext.dict.yaml" \
         "rime-ice-$_commit/cn_dicts/"{8105,base,ext,others,41448}.dict.yaml
 }
