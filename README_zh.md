@@ -30,9 +30,9 @@
 
 ### Arch Linux
 
-> 由于 AUR 目前暂停注册，Arch 打包脚本直接托管在 [arch/](arch/) 目录下。
+> 由于 AUR 暂停注册，PKGBUILD 暂托管于 [arch/](arch/)。
 
-使用 [paru](https://github.com/Morganamilo/paru)，在 `/etc/paru.conf` 或 `~/.config/paru/paru.conf` 中添加：
+在 [paru](https://github.com/Morganamilo/paru) 配置（`~/.config/paru/paru.conf` 或 `/etc/paru.conf`）中添加：
 
 ```ini
 [nuiro]
@@ -40,10 +40,10 @@ Url = https://github.com/tsubaki39/fcitx5-nuiro
 Path = arch
 ```
 
-安装 `fcitx5-nuiro`，在提示选择 `nuiro-model` 时任选一个模型：
+然后安装：
 
 ```bash
-paru -Syu fcitx5-nuiro
+paru -Syu nuiro-evil fcitx5-nuiro
 paru -S nuiro-moegirl  # 可选
 ```
 

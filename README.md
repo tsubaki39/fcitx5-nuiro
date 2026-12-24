@@ -30,9 +30,9 @@
 
 ### Arch Linux
 
-> Since AUR registration is currently paused, Arch PKGBUILDs are hosted directly under [arch/](arch/).
+> PKGBUILDs are hosted under [arch/](arch/) while AUR registration is paused.
 
-With [paru](https://github.com/Morganamilo/paru), add this repository to `/etc/paru.conf` or `~/.config/paru/paru.conf`:
+Add this repository to your [paru](https://github.com/Morganamilo/paru) config (`~/.config/paru/paru.conf` or `/etc/paru.conf`):
 
 ```ini
 [nuiro]
@@ -40,10 +40,10 @@ Url = https://github.com/tsubaki39/fcitx5-nuiro
 Path = arch
 ```
 
-Install `fcitx5-nuiro` and pick a model when prompted for `nuiro-model`:
+Then install:
 
 ```bash
-paru -Syu fcitx5-nuiro
+paru -Syu nuiro-evil fcitx5-nuiro
 paru -S nuiro-moegirl  # optional
 ```
 
