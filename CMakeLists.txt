@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.22)
-project(fcitx5-nuiro VERSION 2.0.0 LANGUAGES CXX)
+project(fcitx5-nuiro VERSION 2.0.1 LANGUAGES CXX)
 
 include(GNUInstallDirs)
 include(CTest)
