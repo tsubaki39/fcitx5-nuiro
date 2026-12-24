@@ -68,7 +68,9 @@ struct Weights {
     size_t capacity, history;
 
     explicit Weights(const ModelFile &info) : file(info.path) {
-        auto invalid = [&] { throw std::runtime_error("Invalid or unsupported Llama GGUF: " + info.path.string()); };
+        auto invalid = [&] {
+            throw std::runtime_error("Invalid or unsupported Llama GGUF: " + info.path.string());
+        };
         if (file.size() < 24 || std::memcmp(file.data(), GGUF_MAGIC, 4)) invalid();
         ggml_context *meta = nullptr;
         gguf_context_ptr gguf(gguf_init_from_buffer(file.data(), file.size(), {true, &meta}));
@@ -79,7 +81,9 @@ struct Weights {
             if (k < 0 || gguf_get_kv_type(gguf.get(), k) != type) invalid();
             return k;
         };
-        auto number = [&](const char *name) { return gguf_get_val_u32(gguf.get(), key(name, GGUF_TYPE_UINT32)); };
+        auto number = [&](const char *name) {
+            return gguf_get_val_u32(gguf.get(), key(name, GGUF_TYPE_UINT32));
+        };
         auto dimension = [&](const char *name, unsigned limit) {
             auto value = number(name);
             if (!value || value > limit) invalid();
@@ -93,7 +97,9 @@ struct Weights {
         auto stringValue = [&](const char *name) {
             return std::string_view(gguf_get_val_str(gguf.get(), key(name, GGUF_TYPE_STRING)));
         };
-        if (stringValue("general.architecture") != "llama" || stringValue("tokenizer.ggml.model") != "bert") invalid();
+        if (stringValue("general.architecture") != "llama" ||
+            stringValue("tokenizer.ggml.model") != "bert")
+            invalid();
         const int layers = dimension("llama.block_count", 128);
         const int positionsCount = dimension("llama.context_length", 1u << 20);
         width = dimension("llama.embedding_length", 8192);
@@ -112,7 +118,9 @@ struct Weights {
         if (gguf_get_n_tensors(gguf.get()) != 2 + 9 * layers) invalid();
         auto tokens = key("tokenizer.ggml.tokens", GGUF_TYPE_ARRAY);
         auto count = gguf_get_arr_n(gguf.get(), tokens);
-        if (!count || count > INT32_MAX || gguf_get_arr_type(gguf.get(), tokens) != GGUF_TYPE_STRING) invalid();
+        if (!count || count > INT32_MAX ||
+            gguf_get_arr_type(gguf.get(), tokens) != GGUF_TYPE_STRING)
+            invalid();
         vocabulary = static_cast<int>(count);
         ids.reserve(count);
         for (int i = 0; i < vocabulary; ++i) {
@@ -136,13 +144,18 @@ struct Weights {
         auto tensor = [&](const std::string &name, int cols, int rows = 1) {
             auto *t = ggml_get_tensor(meta, name.c_str());
             auto index = gguf_find_tensor(gguf.get(), name.c_str());
-            if (!t || index < 0 || t->ne[0] != cols || t->ne[1] != rows || t->ne[2] != 1 || t->ne[3] != 1) invalid();
-            if (t->type != GGML_TYPE_F32 && (rows == 1 || (t->type != GGML_TYPE_F16 && t->type != GGML_TYPE_Q8_0)))
+            if (!t || index < 0 || t->ne[0] != cols || t->ne[1] != rows || t->ne[2] != 1 ||
+                t->ne[3] != 1)
+                invalid();
+            if (t->type != GGML_TYPE_F32 &&
+                (rows == 1 || (t->type != GGML_TYPE_F16 && t->type != GGML_TYPE_Q8_0)))
                 invalid();
             const size_t start = gguf_get_data_offset(gguf.get());
             const size_t offset = gguf_get_tensor_offset(gguf.get(), index);
-            if (start > file.size() || offset > file.size() - start || ggml_nbytes(t) > file.size() - start - offset ||
-                ggml_backend_tensor_alloc(mapped.get(), t, file.data() + start + offset) != GGML_STATUS_SUCCESS) {
+            if (start > file.size() || offset > file.size() - start ||
+                ggml_nbytes(t) > file.size() - start - offset ||
+                ggml_backend_tensor_alloc(mapped.get(), t, file.data() + start + offset) !=
+                    GGML_STATUS_SUCCESS) {
                 invalid();
             }
             return t;
@@ -151,12 +164,15 @@ struct Weights {
         outputNorm = tensor("output_norm.weight", width);
         for (int i = 0; i < layers; ++i) {
             auto prefix = "blk." + std::to_string(i) + ".";
-            blocks.push_back(
-                {tensor(prefix + "attn_norm.weight", width), tensor(prefix + "attn_q.weight", width, width),
-                 tensor(prefix + "attn_k.weight", width, kvWidth), tensor(prefix + "attn_v.weight", width, kvWidth),
-                 tensor(prefix + "attn_output.weight", width, width), tensor(prefix + "ffn_norm.weight", width),
-                 tensor(prefix + "ffn_gate.weight", width, hidden), tensor(prefix + "ffn_up.weight", width, hidden),
-                 tensor(prefix + "ffn_down.weight", hidden, width)});
+            blocks.push_back({tensor(prefix + "attn_norm.weight", width),
+                              tensor(prefix + "attn_q.weight", width, width),
+                              tensor(prefix + "attn_k.weight", width, kvWidth),
+                              tensor(prefix + "attn_v.weight", width, kvWidth),
+                              tensor(prefix + "attn_output.weight", width, width),
+                              tensor(prefix + "ffn_norm.weight", width),
+                              tensor(prefix + "ffn_gate.weight", width, hidden),
+                              tensor(prefix + "ffn_up.weight", width, hidden),
+                              tensor(prefix + "ffn_down.weight", hidden, width)});
         }
     }
 };
@@ -195,7 +211,8 @@ struct Model::Impl : Weights {
         allocator.reset(ggml_gallocr_new(ggml_backend_get_default_buffer_type(cpu.get())));
         if (!kv || !allocator) throw std::bad_alloc();
         graphSize = std::max<size_t>(2048, 128 + layers * 64);
-        scratch.resize(ggml_graph_overhead_custom(graphSize, false) + graphSize * ggml_tensor_overhead());
+        scratch.resize(ggml_graph_overhead_custom(graphSize, false) +
+                       graphSize * ggml_tensor_overhead());
         states.reserve(capacity);
     }
 
@@ -249,13 +266,14 @@ struct Model::Impl : Weights {
         };
         auto rotate = [&](ggml_tensor *x, int count) {
             auto *rows = ggml_reshape_3d(g, x, headSize, count, n);
-            return ggml_rope_ext(g, rows, position, nullptr, headSize, GGML_ROPE_TYPE_NORMAL, capacity, ropeBase, 1, 0,
-                                 1, 0, 0);
+            return ggml_rope_ext(g, rows, position, nullptr, headSize, GGML_ROPE_TYPE_NORMAL,
+                                 capacity, ropeBase, 1, 0, 1, 0, 0);
         };
         auto store = [&](ggml_tensor *table, ggml_tensor *src) {
             auto *dst = ggml_view_2d(g, table, kvWidth, n, table->nb[1], computed * table->nb[1]);
             ggml_build_forward_expand(graph, ggml_cpy(g, src, dst));
-            return ggml_view_3d(g, table, headSize, states.size(), kvHeads, table->nb[1], headSize * table->nb[0], 0);
+            return ggml_view_3d(g, table, headSize, states.size(), kvHeads, table->nb[1],
+                                headSize * table->nb[0], 0);
         };
         auto *x = ggml_get_rows(g, embedding, tokens);
         for (const auto &block : blocks) {
@@ -265,9 +283,11 @@ struct Model::Impl : Weights {
             auto *v = store(block.values, ggml_mul_mat(g, block.value, input));
             auto *attention = ggml_flash_attn_ext(g, ggml_permute(g, q, 0, 2, 1, 3), k, v, mask,
                                                   1.f / std::sqrt(float(headSize)), 0, 0);
-            x = ggml_add(g, x, ggml_mul_mat(g, block.attnOut, ggml_reshape_2d(g, attention, width, n)));
+            x = ggml_add(g, x,
+                         ggml_mul_mat(g, block.attnOut, ggml_reshape_2d(g, attention, width, n)));
             auto *ff = norm(x, block.ffnNorm);
-            auto *active = ggml_swiglu_split(g, ggml_mul_mat(g, block.gate, ff), ggml_mul_mat(g, block.up, ff));
+            auto *active = ggml_swiglu_split(g, ggml_mul_mat(g, block.gate, ff),
+                                             ggml_mul_mat(g, block.up, ff));
             x = ggml_add(g, x, ggml_mul_mat(g, block.down, active));
         }
         // During prefill only the last row participates in the search.
@@ -330,7 +350,8 @@ void Model::clear() {
 
 int Model::begin(std::string_view context, size_t reserve) {
     context = tail(context, contextLength());
-    if ((!context.starts_with(impl_->previousContext) && !impl_->previousContext.starts_with(context)) ||
+    if ((!context.starts_with(impl_->previousContext) &&
+         !impl_->previousContext.starts_with(context)) ||
         impl_->states.size() + reserve > searchCapacity())
         clear();
     impl_->previousContext = context;

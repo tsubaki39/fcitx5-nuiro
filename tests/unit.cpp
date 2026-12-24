@@ -34,18 +34,21 @@ void testSpelling(const std::string &base, const std::string &extra) {
     check(exact.best.size() == 2, "full spelling");
     check(exact.best[0].end == 2, "boundary");
     auto result = lookup(dictionary, exact);
-    check(result.size() == 4 && result[0].text == "你" && result[0].frequency == 1000, "order and duplicate");
+    check(result.size() == 4 && result[0].text == "你" && result[0].frequency == 1000,
+          "order and duplicate");
     check(result.back().text == "你好", "base lookup");
     for (auto code : {"nihao", "ni'hao", "ni'hao'", "nh", "nhao", "nih", "niha"}) {
         auto graph = dictionary.split(code);
         check(!graph.empty(), code);
         auto words = lookup(dictionary, graph, true);
-        check(std::ranges::any_of(words, [](auto w) { return w.domain && w.text == "泥豪"; }), code);
+        check(std::ranges::any_of(words, [](auto w) { return w.domain && w.text == "泥豪"; }),
+              code);
     }
     auto ambiguous = dictionary.split("xian", 1);
     check(ambiguous.best.size() == 1, "prefer whole syllable");
     auto words = lookup(dictionary, ambiguous);
-    check(std::ranges::count(words, "西安", &Match::text) == 1 && std::ranges::count(words, "先", &Match::text) == 1,
+    check(std::ranges::count(words, "西安", &Match::text) == 1 &&
+              std::ranges::count(words, "先", &Match::text) == 1,
           "alternative segmentation");
     std::string repeated;
     while (repeated.size() + 4 <= maxInput)
@@ -53,7 +56,8 @@ void testSpelling(const std::string &base, const std::string &extra) {
     auto chain = dictionary.split(repeated, 1);
     for (size_t i = 0; i < repeated.size(); i += 4)
         check(chain.arcs[i].size() == 2, "retain independent ambiguities");
-    check(dictionary.split("xi'an", 1).arcs.front().size() == 1 && dictionary.split("xi'an").best.size() == 2,
+    check(dictionary.split("xi'an", 1).arcs.front().size() == 1 &&
+              dictionary.split("xi'an").best.size() == 2,
           "explicit boundary");
     check(dictionary.split("ni'hao").best[0].end == 3, "separator consumption");
     check(dictionary.split("").empty() && dictionary.split("q!a").empty(), "invalid spelling");
@@ -163,7 +167,8 @@ void testInference(Model &model) {
     // Reference log probabilities from a dense, double-precision forward pass.
     // Allow for the half-precision KV cache and attention kernel.
     auto expect = [&](int state, int token, float score) {
-        check(std::abs(model.logProbability(state, token) - score) < 0.003f, "Llama log probability");
+        check(std::abs(model.logProbability(state, token) - score) < 0.003f,
+              "Llama log probability");
     };
     int root = model.begin("我", 8);
     expect(root, you, -2.033013f);
@@ -200,7 +205,8 @@ void testDiscovery(const std::filesystem::path &dir, const std::string &base) {
     std::ofstream(home / "not-a-model.gguf") << "invalid";
     std::ofstream(home / "custom.gguf") << "GGUF";
     auto copy = [&](const std::filesystem::path &path) {
-        std::filesystem::copy_file(home / "local.gguf", path, std::filesystem::copy_options::overwrite_existing);
+        std::filesystem::copy_file(home / "local.gguf", path,
+                                   std::filesystem::copy_options::overwrite_existing);
     };
     copy(system / "local.gguf");
     copy(system / "custom.gguf");
@@ -218,11 +224,13 @@ void testDiscovery(const std::filesystem::path &dir, const std::string &base) {
     Decoder decoder(dictionary, model);
     auto sentence = decoder.decode("ni'hao", "我");
     check(sentence.boundaries == std::vector<size_t>{3, 6} && !sentence.candidates.empty() &&
-              sentence.candidates.front().text == "你好" && sentence.candidates.front().consumed == 6,
+              sentence.candidates.front().text == "你好" &&
+              sentence.candidates.front().consumed == 6,
           "full spelling through the model and dictionary");
     auto evaluated = model.evaluated();
     auto repeated = decoder.decode("nihao", "我");
-    check(!repeated.candidates.empty() && repeated.candidates.front().text == "你好" && model.evaluated() == evaluated,
+    check(!repeated.candidates.empty() && repeated.candidates.front().text == "你好" &&
+              model.evaluated() == evaluated,
           "reuse the same character prefix across spelling edits");
     std::filesystem::remove_all(dir);
 }
@@ -242,7 +250,8 @@ void testHistory(const std::filesystem::path &path) {
     check(stat(path.c_str(), &st) == 0 && (st.st_mode & 0777) == 0600, "history permissions");
     History history(path);
     check(history.contains("ni", "泥") && !history.contains("ni", "你"), "pin");
-    check(!history.contains("invalid", "secret") && !history.contains("abc", "坏\t词"), "reject malformed");
+    check(!history.contains("invalid", "secret") && !history.contains("abc", "坏\t词"),
+          "reject malformed");
     std::vector<Candidate> list{{"你好", 5}, {"你", 2}, {"泥", 2}};
     history.promote("nihao", list);
     check(list.size() == 4 && list[0].text == "泥号" && list[1].text == "泥", "learn and rank");

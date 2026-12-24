@@ -74,7 +74,8 @@ bool Engine::candidates(InputContext *ic, const Key &key) {
     } else if (key.check(FcitxKey_bracketleft) || key.check(FcitxKey_bracketright)) {
         if (c.forgetting) return true;
         auto index = list->toBulkCursor()->globalCursorIndex();
-        if (index >= 0) choose(ic, state->revision, index, key.sym() == FcitxKey_bracketleft ? 1 : -1);
+        if (index >= 0)
+            choose(ic, state->revision, index, key.sym() == FcitxKey_bracketleft ? 1 : -1);
         return true;
     } else {
         int index = -1;
@@ -158,7 +159,8 @@ bool Engine::punctuation(InputContext *ic, const Key &key) {
             break;
         }
     }
-    if (punc.empty() && *config_.fullWidth) punc = utf8::UCS4ToUTF8(ch == ' ' ? 0x3000 : ch + 0xfee0);
+    if (punc.empty() && *config_.fullWidth)
+        punc = utf8::UCS4ToUTF8(ch == ' ' ? 0x3000 : ch + 0xfee0);
     if (punc.empty()) return false;
     commit(ic, std::move(punc));
     return true;
@@ -167,7 +169,8 @@ bool Engine::punctuation(InputContext *ic, const Key &key) {
 bool Engine::handleKey(InputContext *ic, const Key &key) {
     auto *s = ic->propertyFor(&factory_);
     auto &c = s->composition;
-    if (ic->capabilityFlags().testAny(CapabilityFlags{CapabilityFlag::Password, CapabilityFlag::Disable})) {
+    if (ic->capabilityFlags().testAny(
+            CapabilityFlags{CapabilityFlag::Password, CapabilityFlag::Disable})) {
         if (!c.raw.empty()) clear(ic);
         s->recent.clear();
         return false;
@@ -184,10 +187,11 @@ bool Engine::handleKey(InputContext *ic, const Key &key) {
         // Selection is a synchronization point. Editing, cancellation and
         // raw commit never have to wait for an obsolete search.
         if (s->pending.valid() &&
-            (key.isDigit() || key.checkKeyList(*config_.select) || key.checkKeyList(*config_.second) ||
-             key.checkKeyList(*config_.third) || key.checkKeyList(*config_.forget) ||
-             key.checkKeyList(*config_.prevPage) || key.checkKeyList(*config_.nextPage) ||
-             key.checkKeyList(*config_.prevItem) || key.checkKeyList(*config_.nextItem) ||
+            (key.isDigit() || key.checkKeyList(*config_.select) ||
+             key.checkKeyList(*config_.second) || key.checkKeyList(*config_.third) ||
+             key.checkKeyList(*config_.forget) || key.checkKeyList(*config_.prevPage) ||
+             key.checkKeyList(*config_.nextPage) || key.checkKeyList(*config_.prevItem) ||
+             key.checkKeyList(*config_.nextItem) ||
              (key.isSimple() && !key.isLAZ() && !key.isUAZ() && !key.check(FcitxKey_apostrophe)))) {
             finish(ic);
         }

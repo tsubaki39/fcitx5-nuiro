@@ -26,15 +26,17 @@ class Dictionary {
         auto invalid = [&] { throw std::runtime_error("Invalid Nuiro dictionary: " + path); };
         if (data_.size() < sizeof(Header)) invalid();
         auto *h = reinterpret_cast<const Header *>(data_.data());
-        if (h->signature != magic || !h->nodes || !h->words || !h->bytes || !h->syllables || h->syllables > 4096 ||
-            sizeof(Header) + sizeof(Syllable) * h->syllables + sizeof(Node) * h->nodes + sizeof(Word) * h->words +
-                    h->bytes + h->englishBytes !=
+        if (h->signature != magic || !h->nodes || !h->words || !h->bytes || !h->syllables ||
+            h->syllables > 4096 ||
+            sizeof(Header) + sizeof(Syllable) * h->syllables + sizeof(Node) * h->nodes +
+                    sizeof(Word) * h->words + h->bytes + h->englishBytes !=
                 data_.size())
             invalid();
 
         const float total = std::max(1.f, float(h->frequency));
         const float chars = std::max(1.f, float(h->characterFrequency));
-        frequencies = {total, chars, total / h->words, chars / std::max(1.f, float(h->weightedCharacters))};
+        frequencies = {total, chars, total / h->words,
+                       chars / std::max(1.f, float(h->weightedCharacters))};
         auto *syllables = reinterpret_cast<const Syllable *>(h + 1);
         for (size_t i = 0; i < h->syllables; ++i) {
             if (syllables[i].back() || !syllables[i].front()) invalid();
@@ -62,7 +64,8 @@ class Dictionary {
         std::vector<Segment> path;
         std::array<size_t, maxInput + 1> expanded{};
         constexpr size_t maxPerDepth = 2048;
-        auto visit = [&](auto &&self, const dict::Node &node, size_t offset, float penalty) -> void {
+        auto visit = [&](auto &&self, const dict::Node &node, size_t offset,
+                         float penalty) -> void {
             if (size_t(node.children) + node.childCount > nodes_.size()) return;
             auto edges = nodes_.subspan(node.children, node.childCount);
             for (const auto &arc : graph.arcs[offset]) {
@@ -77,11 +80,13 @@ class Dictionary {
                         if (path.size() == 1 && arc.partial && word.frequency <= 100) break;
                         if (word.offset >= strings_.size()) continue;
                         const char *text = strings_.data() + word.offset;
-                        size_t size = strnlen(text, std::min<size_t>(512, strings_.size() - word.offset));
+                        size_t size =
+                            strnlen(text, std::min<size_t>(512, strings_.size() - word.offset));
                         if (size == 0 || size >= 512) continue;
                         emit(path, {{text, size}, word.frequency, penalty + cost, domain});
                     }
-                    if (child->childCount && !graph.arcs[arc.end].empty() && expanded[path.size()]++ < maxPerDepth) {
+                    if (child->childCount && !graph.arcs[arc.end].empty() &&
+                        expanded[path.size()]++ < maxPerDepth) {
                         self(self, *child, arc.end, penalty + cost);
                     }
                 }
@@ -112,12 +117,13 @@ std::vector<std::string> doubleCodes(std::string_view s, Layout layout) {
         char ziranma, xiaohe;
     };
     static constexpr Final finals[] = {
-        {"iu", 'q', 'q'},  {"ia", 'w', 'x'},   {"ua", 'w', 'x'},   {"uan", 'r', 'r'},  {"ue", 't', 't'},
-        {"ve", 't', 't'},  {"ing", 'y', 'k'},  {"uai", 'y', 'k'},  {"uo", 'o', 'o'},   {"un", 'p', 'y'},
-        {"ong", 's', 's'}, {"iong", 's', 's'}, {"iang", 'd', 'l'}, {"uang", 'd', 'l'}, {"en", 'f', 'f'},
-        {"eng", 'g', 'g'}, {"ang", 'h', 'h'},  {"an", 'j', 'j'},   {"ian", 'm', 'm'},  {"iao", 'c', 'n'},
-        {"ao", 'k', 'c'},  {"ai", 'l', 'd'},   {"ei", 'z', 'w'},   {"ie", 'x', 'p'},   {"ui", 'v', 'v'},
-        {"ou", 'b', 'z'},  {"in", 'n', 'b'},
+        {"iu", 'q', 'q'},   {"ia", 'w', 'x'},   {"ua", 'w', 'x'},  {"uan", 'r', 'r'},
+        {"ue", 't', 't'},   {"ve", 't', 't'},   {"ing", 'y', 'k'}, {"uai", 'y', 'k'},
+        {"uo", 'o', 'o'},   {"un", 'p', 'y'},   {"ong", 's', 's'}, {"iong", 's', 's'},
+        {"iang", 'd', 'l'}, {"uang", 'd', 'l'}, {"en", 'f', 'f'},  {"eng", 'g', 'g'},
+        {"ang", 'h', 'h'},  {"an", 'j', 'j'},   {"ian", 'm', 'm'}, {"iao", 'c', 'n'},
+        {"ao", 'k', 'c'},   {"ai", 'l', 'd'},   {"ei", 'z', 'w'},  {"ie", 'x', 'p'},
+        {"ui", 'v', 'v'},   {"ou", 'b', 'z'},   {"in", 'n', 'b'},
     };
     std::vector<std::string> codes;
     char initial = s.front();
@@ -131,7 +137,8 @@ std::vector<std::string> doubleCodes(std::string_view s, Layout layout) {
     }
     if (s.size() == 1) {
         codes.push_back({initial, s.front()});
-        if (s == "u" && std::string_view("jqxy").find(initial) != s.npos) codes.push_back({initial, 'v'});
+        if (s == "u" && std::string_view("jqxy").find(initial) != s.npos)
+            codes.push_back({initial, 'v'});
     } else if (auto it = std::ranges::find(finals, s, &Final::sound); it != std::end(finals)) {
         codes.push_back({initial, layout == Layout::Xiaohe ? it->xiaohe : it->ziranma});
     }
@@ -146,7 +153,8 @@ struct Lexicon::Impl {
     std::unique_ptr<Dictionary> extra;
     std::unordered_map<std::string, Form> forms, prefixes;
 
-    Impl(const std::string &basePath, const std::string &extraPath, SpellingOptions options) : base(basePath) {
+    Impl(const std::string &basePath, const std::string &extraPath, SpellingOptions options)
+        : base(basePath) {
         if (options.english && options.layout == Layout::Full) english.emplace(base.english);
         if (!extraPath.empty()) extra = std::make_unique<Dictionary>(extraPath);
         std::map<std::string, uint16_t> inventory;
@@ -181,7 +189,8 @@ struct Lexicon::Impl {
                 } else if (inventory.contains(key)) {
                     for (auto &code : doubleCodes(key, options.layout)) {
                         add(forms, code, penalty);
-                        if (options.completion) add(prefixes, code.substr(0, 1), completionCost + penalty, true);
+                        if (options.completion)
+                            add(prefixes, code.substr(0, 1), completionCost + penalty, true);
                     }
                 }
             };
@@ -195,7 +204,8 @@ struct Lexicon::Impl {
                     add(forms, s.substr(0, 1), initialCost, true);
                     // "zh" can be an initial or two initials ("中华").
                     // Give both spellings the same total cost.
-                    if (s[1] == 'h') add(forms, s.substr(0, 2), 2 * initialCost + syllableCost, true);
+                    if (s[1] == 'h')
+                        add(forms, s.substr(0, 2), 2 * initialCost + syllableCost, true);
                 }
                 if (options.completion) {
                     for (size_t i = 2; i < s.size(); ++i)
@@ -214,7 +224,9 @@ struct Lexicon::Impl {
             if (options.nl) initial('n', 'l');
             if (options.fh) initial('f', 'h');
             if (options.retroflex && std::string_view("zcs").find(s[0]) != s.npos) {
-                spelling(s[1] == 'h' ? s.substr(0, 1) + s.substr(2) : s.substr(0, 1) + "h" + s.substr(1), fuzzyCost);
+                spelling(s[1] == 'h' ? s.substr(0, 1) + s.substr(2)
+                                     : s.substr(0, 1) + "h" + s.substr(1),
+                         fuzzyCost);
             }
             if (options.nasal) {
                 if (s.ends_with("ng")) spelling(s.substr(0, s.size() - 1), fuzzyCost);
@@ -261,7 +273,8 @@ Spelling Lexicon::split(std::string_view raw, float tolerance) const {
             if (auto it = impl_->forms.find(key); it != impl_->forms.end()) {
                 form = &it->second;
             } else if (end == raw.size()) {
-                if (auto it = impl_->prefixes.find(key); it != impl_->prefixes.end()) form = &it->second;
+                if (auto it = impl_->prefixes.find(key); it != impl_->prefixes.end())
+                    form = &it->second;
             }
             if (!form) continue;
             float cost = syllableCost + form->cost + suffix[next];
@@ -283,8 +296,9 @@ Spelling Lexicon::split(std::string_view raw, float tolerance) const {
     bool complete = std::ranges::none_of(graph.best, &Segment::partial);
     for (size_t i = 0; i < raw.size(); ++i) {
         auto &out = graph.arcs[i];
-        std::erase_if(out,
-                      [&](const auto &arc) { return (complete && arc.partial) || prefix[i] + arc.cost > tolerance; });
+        std::erase_if(out, [&](const auto &arc) {
+            return (complete && arc.partial) || prefix[i] + arc.cost > tolerance;
+        });
         for (size_t j = 0; j < out.size(); ++j) {
             auto &arc = out[j];
             arc.slot = j;
@@ -294,7 +308,8 @@ Spelling Lexicon::split(std::string_view raw, float tolerance) const {
     return graph;
 }
 
-void Lexicon::lookup(const Spelling &graph, size_t start, bool useDomain, const OnMatch &emit) const {
+void Lexicon::lookup(const Spelling &graph, size_t start, bool useDomain,
+                     const OnMatch &emit) const {
     if (start >= graph.arcs.size()) return;
     impl_->base.lookup(graph, start, false, emit);
     if (useDomain && impl_->extra) impl_->extra->lookup(graph, start, true, emit);

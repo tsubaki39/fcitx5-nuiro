@@ -17,7 +17,8 @@ class Engine final : public fcitx::InputMethodEngineV3 {
     void deactivate(const fcitx::InputMethodEntry &, fcitx::InputContextEvent &event) override;
     void reset(const fcitx::InputMethodEntry &, fcitx::InputContextEvent &event) override;
     void keyEvent(const fcitx::InputMethodEntry &, fcitx::KeyEvent &event) override;
-    void invokeActionImpl(const fcitx::InputMethodEntry &entry, fcitx::InvokeActionEvent &event) override;
+    void invokeActionImpl(const fcitx::InputMethodEntry &entry,
+                          fcitx::InvokeActionEvent &event) override;
     const fcitx::Configuration *getConfig() const override { return &config_; }
     void setConfig(const fcitx::RawConfig &config) override;
     void reloadConfig() override;

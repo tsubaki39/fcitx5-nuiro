@@ -15,8 +15,10 @@ size_t Arc::intern(const Model &model, std::string_view text, float count, float
     return it->second;
 }
 
-Lattice::Lattice(const Lexicon &dict, const Model &model, const Spelling &graph, const SearchOptions &options)
-    : logMass(std::log(dict.frequencies().total)), logCharacterMass(std::log(dict.frequencies().characters)),
+Lattice::Lattice(const Lexicon &dict, const Model &model, const Spelling &graph,
+                 const SearchOptions &options)
+    : logMass(std::log(dict.frequencies().total)),
+      logCharacterMass(std::log(dict.frequencies().characters)),
       logCharacterMean(std::log(dict.frequencies().characterMean)), arcs_(graph.arcs.size()) {
     std::vector<size_t> depth(arcs_.size());
     for (size_t i = 0; i < end(); ++i) {
@@ -50,8 +52,8 @@ Lattice::Lattice(const Lexicon &dict, const Model &model, const Spelling &graph,
         // have different sample spaces. Smooth isolated terms by adding
         // one average entry, including names with no supplied frequency.
         bool whole = first.start == 0 && path.back().end == end();
-        float prior =
-            whole ? std::log(entry.frequency + dict.frequencies().mean) - logCharacterMass : frequency - logMass;
+        float prior = whole ? std::log(entry.frequency + dict.frequencies().mean) - logCharacterMass
+                            : frequency - logMass;
         Term term{labels_.size(), path.size(), prior - entry.penalty, entry.domain};
         auto text = entry.text;
         for (auto &edge : path) {

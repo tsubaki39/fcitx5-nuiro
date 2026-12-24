@@ -13,8 +13,9 @@ constexpr size_t maxEntries = 2048;
 
 bool valid(std::string_view code, std::string_view text) {
     return !code.empty() && code.size() <= maxInput &&
-           code.find_first_not_of("abcdefghijklmnopqrstuvwxyz'") == code.npos && !text.empty() && text.size() <= 128 &&
-           charCount(text) <= 24 && text.find_first_of("\t\r\n\0", 0, 4) == text.npos &&
+           code.find_first_not_of("abcdefghijklmnopqrstuvwxyz'") == code.npos && !text.empty() &&
+           text.size() <= 128 && charCount(text) <= 24 &&
+           text.find_first_of("\t\r\n\0", 0, 4) == text.npos &&
            static_cast<unsigned char>(text.front()) >= 128 && fcitx::utf8::validate(text);
 }
 } // namespace
@@ -28,7 +29,8 @@ History::History(std::filesystem::path path) : path_(std::move(path)) {
         if (pos == std::string::npos) continue;
         auto code = line.substr(2, pos - 2);
         auto text = line.substr(pos + 1);
-        if (valid(code, text)) entries_.push_back({std::move(code), std::move(text), line[0] == '1'});
+        if (valid(code, text))
+            entries_.push_back({std::move(code), std::move(text), line[0] == '1'});
     }
 }
 
@@ -54,16 +56,20 @@ void History::promote(std::string_view code, std::vector<Candidate> &items) cons
 }
 
 bool History::contains(std::string_view code, std::string_view text) const {
-    return std::ranges::any_of(entries_, [&](const Entry &e) { return e.code == code && e.text == text; });
+    return std::ranges::any_of(entries_,
+                               [&](const Entry &e) { return e.code == code && e.text == text; });
 }
 
 void History::forget(std::string_view code, std::string_view text) {
-    if (std::erase_if(entries_, [&](const Entry &e) { return e.code == code && e.text == text; })) dirty_ = true;
+    if (std::erase_if(entries_, [&](const Entry &e) { return e.code == code && e.text == text; }))
+        dirty_ = true;
 }
 
 void History::remember(std::string code, std::string text, bool pin) {
     if (!valid(code, text)) return;
-    if (!pin && std::ranges::any_of(entries_, [&](const Entry &e) { return e.code == code && e.pinned; })) return;
+    if (!pin &&
+        std::ranges::any_of(entries_, [&](const Entry &e) { return e.code == code && e.pinned; }))
+        return;
     std::erase_if(entries_, [&](const Entry &e) { return e.code == code; });
     if (entries_.size() >= maxEntries) {
         auto it = std::ranges::find(entries_, false, &Entry::pinned);

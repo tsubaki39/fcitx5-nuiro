@@ -24,20 +24,26 @@ using namespace fcitx;
 namespace {
 constexpr auto configFile = "conf/nuiro.conf";
 
-bool sensitive(InputContext *ic) { return ic->capabilityFlags().testAny(CapabilityFlag::PasswordOrSensitive); }
+bool sensitive(InputContext *ic) {
+    return ic->capabilityFlags().testAny(CapabilityFlag::PasswordOrSensitive);
+}
 
 History loadHistory(const char *name) {
-    return History(StandardPaths::global().userDirectory(StandardPathsType::PkgData) / "nuiro" / name);
+    return History(StandardPaths::global().userDirectory(StandardPathsType::PkgData) / "nuiro" /
+                   name);
 }
 
 std::string locate(const char *file) {
-    return StandardPaths::global().locate(StandardPathsType::PkgData, std::string("nuiro/dicts/") + file).string();
+    return StandardPaths::global()
+        .locate(StandardPathsType::PkgData, std::string("nuiro/dicts/") + file)
+        .string();
 }
 
 class Word final : public CandidateWord {
   public:
     Word(Engine &owner, std::string text, uint64_t revision, size_t index, bool learned)
-        : CandidateWord(Text(std::move(text))), owner(owner), revision(revision), index(index), learned(learned) {}
+        : CandidateWord(Text(std::move(text))), owner(owner), revision(revision), index(index),
+          learned(learned) {}
     void select(InputContext *ic) const override { owner.choose(ic, revision, index); }
     Engine &owner;
     uint64_t revision;
@@ -48,7 +54,9 @@ class Word final : public CandidateWord {
 class WordActions final : public ActionableCandidateList {
   public:
     explicit WordActions(InputContext *ic) : ref_(ic->watch()) {}
-    bool hasAction(const CandidateWord &word) const override { return dynamic_cast<const Word *>(&word) != nullptr; }
+    bool hasAction(const CandidateWord &word) const override {
+        return dynamic_cast<const Word *>(&word) != nullptr;
+    }
     std::vector<CandidateAction> candidateActions(const CandidateWord &item) const override {
         auto *word = dynamic_cast<const Word *>(&item);
         if (!word) return {};
@@ -75,8 +83,8 @@ class WordActions final : public ActionableCandidateList {
 } // namespace
 
 Engine::Engine(Instance *instance)
-    : instance_(instance),
-      histories_{loadHistory("history"), loadHistory("history-ziranma"), loadHistory("history-xiaohe")},
+    : instance_(instance), histories_{loadHistory("history"), loadHistory("history-ziranma"),
+                                      loadHistory("history-xiaohe")},
       worker_(instance->eventLoop()) {
     instance_->inputContextManager().registerProperty("nuiro", &factory_);
     for (char c : std::string("1234567890"))
@@ -107,8 +115,9 @@ Engine::Engine(Instance *instance)
             if (event.oldFlags().testAny(CapabilityFlag::PasswordOrSensitive) != sensitive(ic)) {
                 s->recent.clear();
                 if (!s->composition.raw.empty()) clear(ic);
-            } else if (!s->composition.raw.empty() && event.oldFlags().test(CapabilityFlag::Preedit) !=
-                                                          event.newFlags().test(CapabilityFlag::Preedit)) {
+            } else if (!s->composition.raw.empty() &&
+                       event.oldFlags().test(CapabilityFlag::Preedit) !=
+                           event.newFlags().test(CapabilityFlag::Preedit)) {
                 refresh(ic);
             }
         });
@@ -220,7 +229,8 @@ void Engine::activate(const InputMethodEntry &, InputContextEvent &event) {
 void Engine::deactivate(const InputMethodEntry &entry, InputContextEvent &event) {
     auto *ic = event.inputContext();
     auto &c = ic->propertyFor(&factory_)->composition;
-    if (event.type() == EventType::InputContextSwitchInputMethod && !c.raw.empty() && !sensitive(ic) &&
+    if (event.type() == EventType::InputContextSwitchInputMethod && !c.raw.empty() &&
+        !sensitive(ic) &&
         static_cast<InputContextSwitchInputMethodEvent &>(event).reason() !=
             InputMethodSwitchedReason::CapabilityChanged) {
         if (*config_.switching == NuiroSwitch::Raw) ic->commitString(c.prefix() + c.raw);
@@ -315,7 +325,9 @@ void Engine::choose(InputContext *ic, uint64_t revision, size_t index, int chara
 void Engine::customize(InputContext *ic, uint64_t revision, size_t index, bool pin) {
     auto *s = ic->propertyFor(&factory_);
     auto &c = s->composition;
-    if (sensitive(ic) || !*config_.learning || revision != s->revision || index >= c.result.candidates.size()) return;
+    if (sensitive(ic) || !*config_.learning || revision != s->revision ||
+        index >= c.result.candidates.size())
+        return;
     auto &choice = c.result.candidates[index];
     auto code = c.raw.substr(0, choice.consumed);
     if (pin)
@@ -341,22 +353,28 @@ void Engine::decorate(InputContext *ic, State &state) {
     auto &items = c.result.candidates;
     bool latin = items.empty();
     if (latin) items.push_back({std::string(input), input.size()});
-    if (!c.result.mixed && !sensitive(ic) && *config_.spell && layout_ == Layout::Full && input.size() >= 3 &&
-        input.size() <= 24 && input.find('\'') == input.npos) {
+    if (!c.result.mixed && !sensitive(ic) && *config_.spell && layout_ == Layout::Full &&
+        input.size() >= 3 && input.size() <= 24 && input.find('\'') == input.npos) {
         if (auto *spell = instance_->addonManager().addon("spell", true)) {
-            auto hints = spell->call<ISpell::hintWithProvider>("en", SpellProvider::Custom, std::string(input), 2);
-            size_t pos = latin ? 1 : (c.result.incomplete && input.size() >= 4 ? 0 : std::min<size_t>(items.size(), 5));
+            auto hints = spell->call<ISpell::hintWithProvider>("en", SpellProvider::Custom,
+                                                               std::string(input), 2);
+            size_t pos = latin ? 1
+                               : (c.result.incomplete && input.size() >= 4
+                                      ? 0
+                                      : std::min<size_t>(items.size(), 5));
             for (auto &hint : hints) {
                 if ((latin && hint == input) || (!latin && hint != input)) continue;
                 items.insert(items.begin() + pos++, {hint, input.size()});
             }
         }
     }
-    if (!latin && *config_.emoji && items[0].consumed == input.size() && charCount(items[0].text) > 1) {
+    if (!latin && *config_.emoji && items[0].consumed == input.size() &&
+        charCount(items[0].text) > 1) {
         if (auto *emoji = instance_->addonManager().addon("emoji", true)) {
             auto &matches = emoji->call<IEmoji::query>("zh", items[0].text, false);
             if (!matches.empty()) {
-                items.insert(items.begin() + std::min<size_t>(2, items.size()), {matches[0], input.size()});
+                items.insert(items.begin() + std::min<size_t>(2, items.size()),
+                             {matches[0], input.size()});
             }
         }
     }
@@ -383,10 +401,11 @@ void Engine::refresh(InputContext *ic) {
     const bool privateInput = sensitive(ic);
     auto context = (*config_.useContext && !privateInput ? s->context : std::string{}) + c.prefix();
     s->stop = {};
-    SearchOptions options{*config_.beam, *config_.sentences, *config_.moegirl, s->stop.get_token(), *config_.pageSize};
+    SearchOptions options{*config_.beam, *config_.sentences, *config_.moegirl, s->stop.get_token(),
+                          *config_.pageSize};
     s->pending = worker_.submit(
-        [lexicon = lexicon_, model = model_, raw = std::string(c.query()), context = std::move(context), options,
-         privateInput] {
+        [lexicon = lexicon_, model = model_, raw = std::string(c.query()),
+         context = std::move(context), options, privateInput] {
             if (options.stop.stop_requested()) return Result{};
             try {
                 auto result = Decoder(*lexicon, *model).decode(raw, context, options);
@@ -398,7 +417,8 @@ void Engine::refresh(InputContext *ic) {
             }
         },
         [this, ref = ic->watch(), revision = s->revision] {
-            if (auto *target = ref.get(); target && target->propertyFor(&factory_)->revision == revision) {
+            if (auto *target = ref.get();
+                target && target->propertyFor(&factory_)->revision == revision) {
                 finish(target);
             }
         });
@@ -435,7 +455,8 @@ void Engine::updatePreedit(InputContext *ic) {
     auto &c = s->composition;
     const bool pending = s->pending.valid();
     auto [value, pos] = c.preedit();
-    auto mode = ic->capabilityFlags().test(CapabilityFlag::Preedit) ? *config_.preedit : NuiroPreedit::Panel;
+    auto mode = ic->capabilityFlags().test(CapabilityFlag::Preedit) ? *config_.preedit
+                                                                    : NuiroPreedit::Panel;
     const bool updatePanel = !pending || mode != NuiroPreedit::Pinyin || !panel.preedit().empty();
     if (mode == NuiroPreedit::Pinyin) {
         panel.setPreedit({});

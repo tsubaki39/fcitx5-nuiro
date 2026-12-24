@@ -96,7 +96,8 @@ class BeamSearch {
                 s.text += e.glyph->text;
                 s.trace = e.parent->trace;
                 s.trace.push_back(e.frame);
-                s.score = e.frame.score / std::sqrt(float(e.parent->trace.size())) - e.frame.spelling;
+                s.score =
+                    e.frame.score / std::sqrt(float(e.parent->trace.size())) - e.frame.spelling;
                 s.state = e.parent->state;
                 s.lastToken = e.glyph->token;
             }
@@ -139,7 +140,8 @@ class BeamSearch {
             const auto &g = arc.glyphs[i];
             float lm = model_.logProbability(beam.state, g.token);
             float word = g.logCount - (isolated ? lattice_.logCharacterMass : lattice_.logMass);
-            float score = prev.score + combine(lm, word, isolated && arc.partial ? 0 : priorWeight) - g.penalty;
+            float score = prev.score +
+                          combine(lm, word, isolated && arc.partial ? 0 : priorWeight) - g.penalty;
             float relative = std::isfinite(g.logCount) ? g.logCount - lattice_.logCharacterMean : 0;
             Frame frame{arc.end,
                         arc.partial,
@@ -178,7 +180,8 @@ class BeamSearch {
             e.rank = (last ? e.frame.score : e.rank) - spelling;
         }
         auto tail = pool.begin() + begin;
-        pool.erase(std::remove_if(tail, pool.end(), [](auto &e) { return !std::isfinite(e.rank); }), pool.end());
+        pool.erase(std::remove_if(tail, pool.end(), [](auto &e) { return !std::isfinite(e.rank); }),
+                   pool.end());
     }
 
     Beam advance(const Extension &e) {
@@ -188,7 +191,8 @@ class BeamSearch {
         next.trace.push_back(e.frame);
         for (auto [term, start] : beam.open) {
             auto step = beam.trace.size() - start - 1;
-            if (step + 1 < term->length && lattice_.label(*term, step) == e.label) next.open.push_back({term, start});
+            if (step + 1 < term->length && lattice_.label(*term, step) == e.label)
+                next.open.push_back({term, start});
         }
         for (auto &term : e.glyph->terms)
             next.open.push_back({&term, beam.trace.size() - 1});
@@ -200,7 +204,8 @@ class BeamSearch {
         if (done.size() < 2 || done[0].trace.size() < 3 || !done[0].trace.back().partial) return;
         float scale = std::sqrt(float(done[0].trace.size() - 1));
         size_t count = 1;
-        while (count < std::min(width, done.size()) && (done[0].score - done[count].score) * scale <= 0.5f)
+        while (count < std::min(width, done.size()) &&
+               (done[0].score - done[count].score) * scale <= 0.5f)
             ++count;
         if (count < 2) return;
         for (size_t i = 0; i < count; ++i)
@@ -238,7 +243,8 @@ Result Decoder::decode(std::string_view raw, std::string_view context, SearchOpt
     return pinyin(raw, context, options, graph);
 }
 
-Result Decoder::mixed(std::string_view raw, std::string_view context, SearchOptions options, Literal word) {
+Result Decoder::mixed(std::string_view raw, std::string_view context, SearchOptions options,
+                      Literal word) {
     Result result;
     result.mixed = true;
     if (!word.start && word.end == raw.size()) {
@@ -263,7 +269,8 @@ Result Decoder::mixed(std::string_view raw, std::string_view context, SearchOpti
     if (tail.empty()) {
         result.candidates.push_back({prefix, raw.size()});
     } else {
-        auto right = pinyin(tail, std::string(context) + prefix, options, lexicon_.split(tail, tolerance));
+        auto right =
+            pinyin(tail, std::string(context) + prefix, options, lexicon_.split(tail, tolerance));
         if (right.candidates.empty()) return {};
         for (auto end : right.boundaries)
             result.boundaries.push_back(word.end + end);
@@ -278,7 +285,8 @@ Result Decoder::mixed(std::string_view raw, std::string_view context, SearchOpti
     return result;
 }
 
-Result Decoder::pinyin(std::string_view raw, std::string_view context, SearchOptions options, const Spelling &graph) {
+Result Decoder::pinyin(std::string_view raw, std::string_view context, SearchOptions options,
+                       const Spelling &graph) {
     Result result;
     if (graph.empty()) return result;
     // A single unfinished syllable changes on the next keystroke. Keep
@@ -332,7 +340,8 @@ Result Decoder::pinyin(std::string_view raw, std::string_view context, SearchOpt
         take(wi);
     while (si != lattice.singles.end() && result.candidates.size() < size_t(options.pageSize))
         take(si);
-    while (result.candidates.size() < limit && (wi != lattice.words.end() || si != lattice.singles.end())) {
+    while (result.candidates.size() < limit &&
+           (wi != lattice.words.end() || si != lattice.singles.end())) {
         if (wi != lattice.words.end()) take(wi);
         if (si != lattice.singles.end()) take(si);
     }

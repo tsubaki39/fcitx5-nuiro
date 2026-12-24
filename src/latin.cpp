@@ -19,7 +19,8 @@ LatinWords::LatinWords(std::string_view names) {
         auto name = names.substr(0, end);
         names.remove_prefix(end == names.npos ? names.size() : end + 1);
         if (name.size() < 4 || name.size() > 24 ||
-            name.find_first_not_of("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ") != name.npos)
+            name.find_first_not_of("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ") !=
+                name.npos)
             continue;
         words_.try_emplace(fold(name), name);
         longest_ = std::max(longest_, name.size());

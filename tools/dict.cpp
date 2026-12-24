@@ -65,7 +65,8 @@ class Compiler {
             if (english) {
                 if (pinyin == text && text.size() >= 4 && text.size() <= 24 &&
                     text.find_first_of("ABCDEFGHIJKLMNOPQRSTUVWXYZ") != text.npos &&
-                    text.find_first_not_of("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ") == text.npos)
+                    text.find_first_not_of(
+                        "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ") == text.npos)
                     names_.insert(std::move(text));
                 continue;
             }
@@ -87,7 +88,8 @@ class Compiler {
                     code.clear();
                     break;
                 }
-                auto [it, inserted] = ids_.try_emplace(std::string(part), checked<uint16_t>(ids_.size()));
+                auto [it, inserted] =
+                    ids_.try_emplace(std::string(part), checked<uint16_t>(ids_.size()));
                 code.push_back(it->second);
             }
             if (code.empty() || code.size() > 96 || text.find('\0') != text.npos) {
@@ -199,7 +201,9 @@ class Compiler {
 } // namespace
 
 int main(int argc, char **argv) try {
-    if (argc < 3) throw std::runtime_error("usage: nuiro-dict OUTPUT [--english NAMES.dict.yaml] INPUT.dict.yaml...");
+    if (argc < 3)
+        throw std::runtime_error(
+            "usage: nuiro-dict OUTPUT [--english NAMES.dict.yaml] INPUT.dict.yaml...");
     Compiler compiler;
     for (int i = 2; i < argc; ++i) {
         bool english = std::string_view(argv[i]) == "--english";

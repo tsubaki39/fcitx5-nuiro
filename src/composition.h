@@ -35,7 +35,9 @@ struct Composition {
             input += s.code;
         return input + raw;
     }
-    std::string_view query() const { return std::string_view(raw).substr(0, cursor ? cursor : raw.size()); }
+    std::string_view query() const {
+        return std::string_view(raw).substr(0, cursor ? cursor : raw.size());
+    }
     std::string preview() const {
         if (result.candidates.empty()) return prefix() + raw;
         auto &c = result.candidates.front();
@@ -84,7 +86,8 @@ struct Composition {
         size_t display = converted;
         cursor = 0;
         while (cursor < raw.size() && display < position) {
-            if (cursor && raw[cursor - 1] != '\'' && std::ranges::binary_search(boundaries, cursor)) {
+            if (cursor && raw[cursor - 1] != '\'' &&
+                std::ranges::binary_search(boundaries, cursor)) {
                 if (++display == position) break;
             }
             ++display;
