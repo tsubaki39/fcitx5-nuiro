@@ -1,6 +1,6 @@
 pkgbase = fcitx5-nuiro
 	pkgdesc = Neural Pinyin input method for Fcitx 5
-	pkgver = 2.0.1
+	pkgver = 2.0.2
 	pkgrel = 1
 	url = https://github.com/tsubaki39/fcitx5-nuiro
 	arch = x86_64
@@ -15,8 +15,8 @@ pkgbase = fcitx5-nuiro
 	depends = libgcc
 	depends = libstdc++
 	optdepends = nuiro-moegirl: Moegirlpedia Pinyin dictionary
-	source = git+https://github.com/tsubaki39/fcitx5-nuiro.git#tag=v2.0.1
-	sha256sums = 67fa8f457deb2b3725235a675adb6eae6937c86b7aa1a42be578a74dbc6b1dad
+	source = git+https://github.com/tsubaki39/fcitx5-nuiro.git#tag=v2.0.2
+	sha256sums = 3da2a2dfb11e6ac3d3db505e52c0ef8cbc93e492707bea4a073fba597731156a
 
 pkgname = fcitx5-nuiro
 	depends = fcitx5>=5.1.13
