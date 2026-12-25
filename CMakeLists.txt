@@ -79,11 +79,13 @@ if(BUILD_TESTING)
     target_include_directories(nuiro-unit PRIVATE src/fcitx)
     target_link_libraries(nuiro-unit PRIVATE nuiro-core Fcitx5::Core ggml::ggml)
 
+    add_test(NAME dict-help COMMAND nuiro-dict --help)
     foreach(fixture mini extra)
         add_test(
             NAME compile-${fixture}
             COMMAND
-                nuiro-dict ${fixture}.nuiro "${CMAKE_CURRENT_SOURCE_DIR}/tests/${fixture}.dict.yaml"
+                nuiro-dict -o ${fixture}.nuiro
+                "${CMAKE_CURRENT_SOURCE_DIR}/tests/${fixture}.dict.yaml"
         )
         set_tests_properties(compile-${fixture} PROPERTIES FIXTURES_SETUP dictionaries)
     endforeach()

@@ -6,6 +6,7 @@
 #include <charconv>
 #include <cstring>
 #include <fstream>
+#include <getopt.h>
 #include <iostream>
 #include <limits>
 #include <map>
@@ -17,6 +18,12 @@ using namespace nuiro;
 using namespace nuiro::dict;
 
 namespace {
+constexpr auto usage =
+    "Usage: nuiro-dict -o OUTPUT.nuiro [-e ENGLISH.dict.yaml]... PINYIN.dict.yaml...\n"
+    "  -o, --output FILE   Write the compiled dictionary to FILE\n"
+    "  -e, --english FILE  Add English names from FILE (repeatable)\n"
+    "  -h, --help          Show this help and exit\n";
+
 using Code = std::vector<uint16_t>;
 struct Entry {
     Code code;
@@ -201,16 +208,43 @@ class Compiler {
 } // namespace
 
 int main(int argc, char **argv) try {
-    if (argc < 3)
-        throw std::runtime_error(
-            "usage: nuiro-dict OUTPUT [--english NAMES.dict.yaml] INPUT.dict.yaml...");
-    Compiler compiler;
-    for (int i = 2; i < argc; ++i) {
-        bool english = std::string_view(argv[i]) == "--english";
-        if (english && ++i >= argc) throw std::runtime_error("Expected English dictionary path");
-        compiler.addFile(argv[i], english);
+    static constexpr option options[] = {
+        {"output", required_argument, nullptr, 'o'},
+        {"english", required_argument, nullptr, 'e'},
+        {"help", no_argument, nullptr, 'h'},
+        {},
+    };
+    const char *output = nullptr;
+    std::vector<const char *> english;
+    int opt;
+    while ((opt = getopt_long(argc, argv, "o:e:h", options, nullptr)) != -1) {
+        switch (opt) {
+        case 'o':
+            if (output) throw std::runtime_error("Output specified more than once");
+            output = optarg;
+            break;
+        case 'e':
+            english.push_back(optarg);
+            break;
+        case 'h':
+            std::cout << usage;
+            return 0;
+        default:
+            std::cerr << usage;
+            return 1;
+        }
     }
-    compiler.write(argv[1]);
+    if (!output || optind == argc) {
+        std::cerr << usage;
+        return 1;
+    }
+
+    Compiler compiler;
+    for (auto path : english)
+        compiler.addFile(path, true);
+    for (int i = optind; i < argc; ++i)
+        compiler.addFile(argv[i]);
+    compiler.write(output);
 } catch (const std::exception &e) {
     std::cerr << e.what() << '\n';
     return 1;
