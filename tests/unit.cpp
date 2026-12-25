@@ -13,6 +13,7 @@
 #include <ggml-cpp.h>
 #include <iostream>
 #include <stdexcept>
+#include <string_view>
 #include <sys/stat.h>
 
 using namespace nuiro;
@@ -237,6 +238,17 @@ void testDiscovery(const std::filesystem::path &dir, const std::string &base) {
     check(!repeated.candidates.empty() && repeated.candidates.front().text == "你好" &&
               model.evaluated() == evaluated,
           "reuse the same character prefix across spelling edits");
+
+    // On "w" the single-character cutoff leaves 我 only in 我和 and 和我.
+    // Include a neighboring 你 so only the beam can produce the full sentence.
+    auto has = [](const Result &result, std::string_view text) {
+        return std::ranges::count(result.candidates, text, &Candidate::text) != 0;
+    };
+    auto first = decoder.decode("whni", "");
+    check(has(first, "我和你") && !has(first, "我好你"), "cannot abandon a word after its start");
+    auto last = decoder.decode("nihw", "");
+    check(has(last, "你和我") && !has(last, "你好我"), "cannot detach a word's last character");
+    check(has(decoder.decode("nihwo", ""), "你好我"), "full spelling permits a rare single");
     std::filesystem::remove_all(dir);
 }
 

@@ -15,8 +15,9 @@ constexpr int completionBeam = 4;
 // Combine a neural route and a word-unigram route in log space. Both
 // routes retain a share of the score even when one dominates the mixture.
 float combine(float neural, float word, float weight = priorWeight) {
-    if (word == -INFINITY) return neural;
-    if (neural == -INFINITY) return word;
+    // A missing prior forbids the transition (e.g. a character found only
+    // inside a word). An unknown model token can still use the prior.
+    if (word == -INFINITY || neural == -INFINITY) return word;
     float sum = std::max(neural, word) + std::log1p(std::exp(-std::abs(neural - word)));
     return (1 - 2 * weight) * sum + weight * (neural + word);
 }
@@ -151,7 +152,7 @@ class BeamSearch {
                         prev.unknown + (g.token < 0),
                         prev.character + relative,
                         score};
-            float start = g.terms.empty() ? -INFINITY : prev.score + combine(lm, g.bestStart);
+            float start = prev.score + combine(lm, g.bestStart);
             pool.push_back({&beam, &g, {arc.end, i}, frame, std::max(score, start)});
         }
 
