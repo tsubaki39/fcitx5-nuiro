@@ -1,5 +1,5 @@
 pkgname=fcitx5-nuiro
-pkgver=2.0.2
+pkgver=2.0.3
 pkgrel=1
 pkgdesc='Neural Pinyin input method for Fcitx 5'
 arch=('x86_64')
@@ -9,7 +9,7 @@ depends=('fcitx5>=5.1.13' 'ggml' 'glibc' 'hicolor-icon-theme' 'libgcc' 'libstdc+
 makedepends=('cmake' 'git' 'ninja')
 optdepends=('nuiro-moegirl: Moegirlpedia Pinyin dictionary')
 source=("git+$url.git#tag=v$pkgver")
-sha256sums=('3da2a2dfb11e6ac3d3db505e52c0ef8cbc93e492707bea4a073fba597731156a')
+sha256sums=('e7126dd2d681f78285111d688908ca74ca8f5dda4dce003695a0bb649cf99065')
 
 build() {
     cmake -B build -S "$pkgname" -G Ninja \
