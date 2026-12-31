@@ -5,7 +5,7 @@
 <h1 align="center">fcitx5-nuiro</h1>
 
 <p align="center">
-  Offline neural Pinyin input method for <a href="https://github.com/fcitx/fcitx5">Fcitx 5</a>, powered by <a href="https://github.com/ggml-org/ggml">ggml</a>.
+  Offline neural Pinyin input method for <a href="https://github.com/fcitx/fcitx5">Fcitx 5</a>.
 </p>
 
 <p align="center">
@@ -21,10 +21,10 @@
 
 ## Features
 
-- **Offline neural conversion**: Runs the quantized [Evil-1](https://huggingface.co/tsubaki39/Evil-1) Llama model on CPU via `ggml`, paired with Pinyin dictionaries for accurate whole-sentence input.
-- **Full & double Pinyin**: Supports full Pinyin, Ziranma, and Xiaohe double Pinyin, with initial-only input, fuzzy Pinyin, common typo correction, and mixed Chinese-English input.
-- **Context-aware & adaptive**: Uses preceding text to disambiguate homophones and word boundaries, and learns locally from your selections and corrections.
-- **Native Fcitx 5 addon**: Built directly for Fcitx 5 in C++20, integrating Emoji, Spell, QuickPhrase, and first/last-character selection.
+- Offline whole-sentence Pinyin conversion on CPU using the quantized [Evil-1](https://huggingface.co/tsubaki39/Evil-1) model and Pinyin dictionaries
+- Full Pinyin, Ziranma, and Xiaohe double Pinyin, with initial-only input, fuzzy Pinyin, typo correction, and mixed Chinese-English input
+- Context-aware candidate ranking from preceding text, with local learning from selections and corrections
+- Support for Emoji, Spell, QuickPhrase, and first/last-character selection
 
 ## Installation
 

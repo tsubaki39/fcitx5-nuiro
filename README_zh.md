@@ -5,7 +5,7 @@
 <h1 align="center">fcitx5-nuiro</h1>
 
 <p align="center">
-  基于 <a href="https://github.com/ggml-org/ggml">ggml</a> 的 <a href="https://github.com/fcitx/fcitx5">Fcitx 5</a> 本地神经网络拼音输入法。
+  <a href="https://github.com/fcitx/fcitx5">Fcitx 5</a> 本地神经网络拼音输入法。
 </p>
 
 <p align="center">
@@ -21,10 +21,10 @@
 
 ## 特性
 
-- **神经网络整句输入**：基于 `ggml` 在本地 CPU 上运行量化 Llama 模型 [Evil-1](https://huggingface.co/tsubaki39/Evil-1)，结合词库实现高准确率整句转换。
-- **全拼与双拼**：支持全拼、自然码、小鹤双拼，以及声母简拼、模糊音、常见拼音纠错和中英混输。
-- **上下文消歧与本地学习**：结合光标前文辅助同音词和切分消歧，并在本地记录选词和纠错习惯。
-- **原生 Fcitx 5 引擎**：纯 C++20 直接接入 Fcitx 5，集成 Emoji、英文候选、快速输入以及以词定字。
+- 本地 CPU 运行量化模型 [Evil-1](https://huggingface.co/tsubaki39/Evil-1)，结合词库完成整句拼音输入
+- 支持全拼、自然码和小鹤双拼，以及声母简拼、模糊音、常见拼音纠错和中英混输
+- 结合前文上下文排序候选词，并在本地学习选词与纠错习惯
+- 支持 Emoji、英文候选、快速输入和以词定字
 
 ## 安装
 
